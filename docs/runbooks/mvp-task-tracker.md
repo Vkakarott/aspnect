@@ -8,7 +8,7 @@
 - [x] Definir board inicial (`esp32-c3-devkitm-1`)
 - [x] Confirmar conexão serial da placa (`/dev/cu.usbmodem101`)
 - [x] Criar `platformio.ini` com paths `firmware/*`
-- [ ] Adicionar biblioteca `U8g2` no ambiente PlatformIO
+- [x] Adicionar biblioteca `U8g2` no ambiente PlatformIO
 - [ ] Subir primeiro firmware e validar build/upload
 - [ ] Validar OLED onboard (I2C `0x3C`, pinos `GPIO5/GPIO6`)
 - [ ] Validar desenho local no display (sem dados externos)
