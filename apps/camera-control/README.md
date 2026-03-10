@@ -19,3 +19,12 @@ Estrutura interna:
 
 Ambiente Python:
 - `apps/camera-control/.venv`
+
+Setup do ambiente:
+```bash
+cd apps/camera-control
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements-dev.txt
+```
