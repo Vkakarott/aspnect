@@ -14,7 +14,7 @@
 - [x] Validar OLED onboard (I2C `0x3C`, pinos `GPIO5/GPIO6`)
 - [x] Validar desenho local no display (sem dados externos)
 - [x] Definir contrato serial MVP (`PING/CLEAR/DOWN/MOVE/UP`)
-- [ ] Implementar parser serial robusto no ESP
+- [x] Implementar parser serial robusto no ESP
 - [ ] Implementar render de traço (`DOWN -> MOVE -> UP`)
 - [ ] Validar stream contínuo por USB por 10 minutos
 - [x] Implementar pipeline da câmera (detecção de dedo)

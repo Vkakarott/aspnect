@@ -1,6 +1,8 @@
 #include <Arduino.h>
 #include <Wire.h>
 #include <U8g2lib.h>
+#include "frame_parser.h"
+#include "serial_reader.h"
 
 // 128x64 controller; drawing is focused on the 72x40 visible window of this board.
 U8G2_SSD1306_128X64_NONAME_F_HW_I2C display(U8G2_R0, U8X8_PIN_NONE);
@@ -50,11 +52,36 @@ void setup() {
   Wire.begin(OLED_SDA_PIN, OLED_SCL_PIN);
   display.begin();
   drawStartupFrame();
+  serialReaderInit(Serial);
 
-  Serial.println("boot: display test rendered");
+  Serial.println("boot: display test rendered, serial parser ready");
 }
 
 void loop() {
-  // Keep loop non-blocking for next step (serial command parser).
-  delay(10);
+  serialReaderPoll();
+
+  SerialLine line{};
+  while (serialReaderPopLine(line)) {
+    ParsedFrame frame{};
+    ParseError err = ParseError::None;
+
+    if (!parseSerialFrame(line.data, frame, err)) {
+      Serial.printf("rx: reject line='%s' reason=%s\n", line.data, parseErrorToString(err));
+      continue;
+    }
+
+    switch (frame.type) {
+      case FrameType::Ping:
+        Serial.printf("rx: PING seq=%u\n", frame.seq);
+        break;
+      case FrameType::Clear:
+        Serial.printf("rx: CLEAR seq=%u\n", frame.seq);
+        break;
+      case FrameType::Draw:
+        Serial.printf("rx: DRAW seq=%u points=%u\n", frame.seq, frame.pointCount);
+        break;
+    }
+  }
+
+  delay(1);
 }

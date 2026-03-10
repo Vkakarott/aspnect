@@ -4,8 +4,8 @@
 #include <Arduino.h>
 
 struct SerialLine {
-  char data[256];
-  uint16_t len;
+    char data[256];
+    uint16_t len;
 };
 
 void serialReaderInit(HardwareSerial& port);
