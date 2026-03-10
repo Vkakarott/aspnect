@@ -68,4 +68,4 @@ PYTHONPATH=src python -m camera_control --serial-port /dev/tty.usbmodemXXXX --ba
 
 ## Status para integração com ESP
 - Lado da câmera pronto para integração serial contínua.
-- Lado do firmware ainda depende de parser/render robusto para consumo pleno dos frames `DRAW/CLEAR`.
+- Lado do firmware já possui parser serial robusto, fila de comandos e renderer de lousa para `DRAW/CLEAR`.

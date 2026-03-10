@@ -220,6 +220,8 @@ def run() -> int:
             break
         if key == ord("c"):
             canvas.fill(0)
+            last_draw_px = None
+            last_draw_oled = None
             if serial_client is not None:
                 serial_client.send_clear()
 
