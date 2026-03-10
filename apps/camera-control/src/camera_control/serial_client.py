@@ -18,6 +18,7 @@ class SerialSettings:
     port: str
     baudrate: int = 115200
     timeout: float = 0.01
+    write_timeout: float | None = None
 
 
 class EspSerialClient:
@@ -38,7 +39,7 @@ class EspSerialClient:
             self._settings.port,
             self._settings.baudrate,
             timeout=self._settings.timeout,
-            write_timeout=self._settings.timeout,
+            write_timeout=self._settings.write_timeout,
         )
         logger.info("Serial connected on {} @ {}", self._settings.port, self._settings.baudrate)
 
@@ -51,7 +52,12 @@ class EspSerialClient:
     def _send(self, frame: str) -> None:
         if self._serial is None:
             return
-        self._serial.write(frame.encode("ascii", errors="strict"))
+        try:
+            self._serial.write(frame.encode("ascii", errors="strict"))
+        except serial.SerialTimeoutException:
+            logger.warning("Serial write timeout: dropping frame")
+        except serial.SerialException as exc:
+            logger.warning("Serial write failed: {}", exc)
 
     def send_ping(self) -> None:
         self._send(self._encoder.ping())
