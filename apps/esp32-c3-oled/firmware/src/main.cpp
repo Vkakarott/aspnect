@@ -8,6 +8,7 @@
 
 // 128x64 controller; drawing is focused on the 72x40 visible window of this board.
 U8G2_SSD1306_128X64_NONAME_F_HW_I2C display(U8G2_R0, U8X8_PIN_NONE);
+HardwareSerial& portSerial = Serial0;
 
 static constexpr uint8_t OLED_SDA_PIN = 5;
 static constexpr uint8_t OLED_SCL_PIN = 6;
@@ -40,16 +41,16 @@ void drawStartupFrame() {
 
   display.sendBuffer();
 
-  Serial.printf(
+  portSerial.printf(
       "calib: offset=(%d,%d) size=(%d,%d) center=(%d,%d) corners=[(%d,%d),(%d,%d),(%d,%d),(%d,%d)]\n",
       CALIB_X_OFFSET, CALIB_Y_OFFSET, CALIB_W, CALIB_H, centerX, centerY, left, top, right, top, left,
       bottom, right, bottom);
 }
 
 void setup() {
-  Serial.begin(115200);
+  portSerial.begin(115200);
   delay(150);
-  Serial.println("boot: starting display init");
+  portSerial.println("boot: starting display init");
 
   Wire.begin(OLED_SDA_PIN, OLED_SCL_PIN);
   display.begin();
@@ -61,10 +62,10 @@ void setup() {
                             static_cast<uint8_t>(CALIB_H),
                             1,
                         });
-  serialReaderInit(Serial);
+  serialReaderInit(portSerial);
   commandQueueInit();
 
-  Serial.println("boot: display test rendered, serial parser + queue + renderer ready");
+  portSerial.println("boot: display test rendered, serial parser + queue + renderer ready");
 }
 
 void loop() {
@@ -76,12 +77,12 @@ void loop() {
     ParseError err = ParseError::None;
 
     if (!parseSerialFrame(line.data, frame, err)) {
-      Serial.printf("rx: reject line='%s' reason=%s\n", line.data, parseErrorToString(err));
+      portSerial.printf("rx: reject line='%s' reason=%s\n", line.data, parseErrorToString(err));
       continue;
     }
 
     if (!commandQueuePush(frame)) {
-      Serial.println("rx: queue push failed");
+      portSerial.println("rx: queue push failed");
     }
   }
 
@@ -89,17 +90,17 @@ void loop() {
   if (commandQueuePop(next)) {
     switch (next.type) {
       case FrameType::Ping:
-        Serial.printf("run: PING seq=%u queue=%u dropped=%lu\n", next.seq, commandQueueSize(),
-                      commandQueueDroppedOldestCount());
+        portSerial.printf("run: PING seq=%u queue=%u dropped=%lu\n", next.seq, commandQueueSize(),
+                          commandQueueDroppedOldestCount());
         break;
       case FrameType::Clear:
-        Serial.printf("run: CLEAR seq=%u queue=%u dropped=%lu\n", next.seq, commandQueueSize(),
-                      commandQueueDroppedOldestCount());
+        portSerial.printf("run: CLEAR seq=%u queue=%u dropped=%lu\n", next.seq, commandQueueSize(),
+                          commandQueueDroppedOldestCount());
         rendererApplyFrame(next);
         break;
       case FrameType::Draw:
-        Serial.printf("run: DRAW seq=%u points=%u queue=%u dropped=%lu\n", next.seq, next.pointCount,
-                      commandQueueSize(), commandQueueDroppedOldestCount());
+        portSerial.printf("run: DRAW seq=%u points=%u queue=%u dropped=%lu\n", next.seq, next.pointCount,
+                          commandQueueSize(), commandQueueDroppedOldestCount());
         rendererApplyFrame(next);
         break;
     }
