@@ -18,7 +18,7 @@ class SerialSettings:
     port: str
     baudrate: int = 115200
     timeout: float = 0.01
-    write_timeout: float | None = None
+    write_timeout: float = 0.01
 
 
 class EspSerialClient:
