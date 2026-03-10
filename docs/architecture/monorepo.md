@@ -1,0 +1,33 @@
+# Arquitetura do monorepo
+
+## Visão de alto nível
+1. `camera-control` captura movimento em tempo real.
+2. Pipeline de visão estima trajetória/gesto.
+3. Movimento é convertido em comandos de desenho padronizados.
+4. Comandos são enviados ao ESP32-C3.
+5. Firmware desenha no OLED com feedback de estado.
+
+## Camadas recomendadas (camera-control)
+1. `capture`: aquisição de frames
+2. `perception`: detecção/rastreamento
+3. `interpretation`: semântica de gesto
+4. `command-mapper`: gesto para primitives (linha, círculo, etc.)
+5. `transport`: serial/BLE/Wi-Fi para ESP
+6. `orchestration`: ciclo principal da aplicação
+
+## Camadas recomendadas (esp32-c3-oled)
+1. `transport`: recepção de comandos
+2. `parser`: validação e parsing do protocolo
+3. `render-core`: desenho em framebuffer
+4. `display-driver`: envio ao OLED
+5. `device-runtime`: estado, watchdog, métricas
+
+## Contratos compartilhados
+- `packages/gesture-contract`: formato de comandos de gesto/desenho
+- `packages/telemetry-contract`: formato de telemetria e erro
+- `packages/shared-config`: padrões de configuração entre apps
+
+## Decisões de isolamento
+- Processamento pesado fica no Mac.
+- ESP32-C3 foca em renderização e resposta em tempo real.
+- Contrato versionado para permitir evolução sem quebrar integração.

@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.so
+.venv/
+**/.venv/
+.pytest_cache/
+.mypy_cache/
+
+# macOS
+.DS_Store
+
+# Logs and runtime
+*.log
+logs/
+
+# Data artifacts
+data/
+apps/camera-control/data/raw/
+apps/camera-control/data/processed/
+apps/camera-control/logs/
+
+# ESP / firmware build artifacts
+.pio/
+build/
+
+# IDE
+.vscode/*.code-workspace
