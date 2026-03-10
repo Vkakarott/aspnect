@@ -4,7 +4,7 @@ namespace {
 constexpr size_t RX_BUFFER_CAP = 256;
 constexpr uint8_t LINE_QUEUE_CAP = 4;
 
-HardwareSerial* g_serial = nullptr;
+Stream* g_serial = nullptr;
 
 char g_rxBuffer[RX_BUFFER_CAP];
 uint16_t g_rxIndex = 0;
@@ -49,7 +49,7 @@ void pushReadyLine() {
 
 } 
 
-void serialReaderInit(HardwareSerial& port) {
+void serialReaderInit(Stream& port) {
     g_serial = &port;
     g_rxIndex = 0;
     g_overflowMode = false;

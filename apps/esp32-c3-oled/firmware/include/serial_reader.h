@@ -8,7 +8,7 @@ struct SerialLine {
     uint16_t len;
 };
 
-void serialReaderInit(HardwareSerial& port);
+void serialReaderInit(Stream& port);
 void serialReaderPoll();
 bool serialReaderHasLine();
 bool serialReaderPopLine(SerialLine& out);
