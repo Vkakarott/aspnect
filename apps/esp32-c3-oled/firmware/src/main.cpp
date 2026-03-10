@@ -59,6 +59,7 @@ void setup() {
                             static_cast<uint8_t>(CALIB_Y_OFFSET),
                             static_cast<uint8_t>(CALIB_W),
                             static_cast<uint8_t>(CALIB_H),
+                            1,
                         });
   serialReaderInit(Serial);
   commandQueueInit();

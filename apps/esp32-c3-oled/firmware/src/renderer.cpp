@@ -24,6 +24,13 @@ bool isPointInsideCanvas(uint8_t x, uint8_t y) {
   return x < g_cfg.width && y < g_cfg.height;
 }
 
+bool shouldSkipSegment(uint8_t x0, uint8_t y0, uint8_t x1, uint8_t y1) {
+  const int dx = abs(static_cast<int>(x1) - static_cast<int>(x0));
+  const int dy = abs(static_cast<int>(y1) - static_cast<int>(y0));
+  const int maxDelta = dx > dy ? dx : dy;
+  return maxDelta < static_cast<int>(g_cfg.minStepPx);
+}
+
 }  // namespace
 
 void rendererInit(U8G2& display, const RendererConfig& config) {
@@ -73,7 +80,9 @@ void rendererApplyFrame(const ParsedFrame& frame) {
   }
 
   if (g_hasLastPoint) {
-    drawLogicalLine(g_lastX, g_lastY, first.x, first.y);
+    if (!shouldSkipSegment(g_lastX, g_lastY, first.x, first.y)) {
+      drawLogicalLine(g_lastX, g_lastY, first.x, first.y);
+    }
   } else {
     g_display->drawPixel(toScreenX(first.x), toScreenY(first.y));
   }
@@ -84,6 +93,10 @@ void rendererApplyFrame(const ParsedFrame& frame) {
   for (uint8_t i = 1; i < frame.pointCount; ++i) {
     const DrawPoint p = frame.points[i];
     if (!isPointInsideCanvas(p.x, p.y)) {
+      continue;
+    }
+
+    if (shouldSkipSegment(prevX, prevY, p.x, p.y)) {
       continue;
     }
 
