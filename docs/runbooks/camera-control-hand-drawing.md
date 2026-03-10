@@ -5,12 +5,16 @@ Documentar o módulo de câmera do projeto, responsável por capturar gesto de d
 
 ## Escopo implementado
 - Captura de vídeo em tempo real usando OpenCV.
-- Detecção de mão com MediaPipe Hands.
+- Detecção de mão com MediaPipe (Tasks API com modelo `.task` local).
 - Modo de desenho somente com dedo indicador.
 - Área de desenho limitada por uma ROI com proporção `72x32` para espelhar o canvas lógico do OLED.
 - Conversão de coordenadas da ROI para espaço lógico do OLED (`x: 0..71`, `y: 0..31`).
 - Gesto de limpeza viável para uso contínuo: pinça entre polegar e indicador por janela de frames.
 - Emissão de frames serial no protocolo v1 (`PING`, `DRAW`, `CLEAR`) com CRC XOR.
+- Controle de throughput para reduzir backlog serial:
+  - deadzone espacial (`min_oled_step_px`)
+  - limite de taxa de desenho (`max_draw_fps`)
+  - envio de ponto único por frame de desenho (o firmware conecta os traços).
 
 ## Arquitetura local
 - `apps/camera-control/src/camera_control/app.py`: orquestra câmera, gestos, ROI, overlay e serial.
@@ -34,16 +38,21 @@ Comandos emitidos pelo host:
 - O ponto só é válido quando está dentro da ROI.
 - Limpeza ocorre por pinça sustentada por `pinch_hold_frames`.
 - Cooldown de limpeza evita múltiplos `CLEAR` consecutivos por ruído.
+- Frames redundantes (movimento muito pequeno) são descartados no host para preservar latência.
 
 ## Execução local
 ### 1) Ambiente
 ```bash
 cd apps/camera-control
-python3 -m venv .venv
+python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 pip install -r requirements-dev.txt
 ```
+
+Observações:
+- Use Python `3.11.x` para evitar incompatibilidades de pacote no MediaPipe.
+- O modelo de tracking deve existir em `apps/camera-control/assets/models/hand_landmarker.task`.
 
 ### 2) Rodar sem ESP (validação visual)
 ```bash
@@ -65,7 +74,24 @@ PYTHONPATH=src python -m camera_control --serial-port /dev/tty.usbmodemXXXX --ba
 - `overlay.roi_fill_ratio`: tamanho da caixa de desenho.
 - `tracking.min_detection_confidence`: robustez da detecção inicial.
 - `tracking.min_tracking_confidence`: estabilidade do tracking contínuo.
+- `gesture.min_oled_step_px`: menor deslocamento (em px OLED) para enviar novo ponto.
+- `gesture.max_draw_fps`: frequência máxima de envio de `DRAW`.
+
+Defaults de desempenho (atual):
+- `min_oled_step_px: 3`
+- `max_draw_fps: 10.0`
 
 ## Status para integração com ESP
 - Lado da câmera pronto para integração serial contínua.
 - Lado do firmware já possui parser serial robusto, fila de comandos e renderer de lousa para `DRAW/CLEAR`.
+
+## Troubleshooting
+- `ModuleNotFoundError` para libs instaladas:
+  - confirmar ativação de `.venv` no diretório `apps/camera-control`.
+- `mediapipe has no attribute solutions` ou erro de API:
+  - usar stack baseada em Tasks + `hand_landmarker.task`;
+  - manter Python `3.11.x`.
+- `Serial write timeout: dropping frame`:
+  - esperado em picos de envio;
+  - cliente tenta fallback automático entre `/dev/cu.*` e `/dev/tty.*`;
+  - reduzir `max_draw_fps` e/ou aumentar `min_oled_step_px`.

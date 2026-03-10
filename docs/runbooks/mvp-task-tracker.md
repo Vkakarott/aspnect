@@ -13,15 +13,15 @@
 - [x] Subir primeiro firmware e validar build/upload
 - [x] Validar OLED onboard (I2C `0x3C`, pinos `GPIO5/GPIO6`)
 - [x] Validar desenho local no display (sem dados externos)
-- [x] Definir contrato serial MVP (`PING/CLEAR/DOWN/MOVE/UP`)
+- [x] Definir contrato serial MVP (`PING/CLEAR/DRAW`)
 - [x] Implementar parser serial robusto no ESP
-- [x] Implementar render de traço (`DOWN -> MOVE -> UP`)
-- [ ] Validar stream contínuo por USB por 10 minutos
+- [x] Implementar render de traço (`DRAW` com continuidade entre frames)
+- [ ] Validar stream contínuo por USB por 10 minutos (sem perdas perceptíveis)
 - [x] Implementar pipeline da câmera (detecção de dedo)
 - [x] Mapear ROI da câmera para área OLED (72x32 + offset 28,26)
 - [x] Enviar pontos do Python para ESP via serial
-- [ ] Ajustar precisão (suavização, deadzone, jitter)
-- [ ] Teste fim-a-fim: gesto na câmera desenha no OLED
+- [x] Ajustar precisão baseline (deadzone + throttle de envio)
+- [x] Teste fim-a-fim: gesto na câmera desenha no OLED
 
 ## Regras de uso
 - Ao concluir uma task, trocar `[ ]` por `[x]`.

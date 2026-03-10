@@ -1,61 +1,80 @@
-# ESP32-C3 + OLED Setup (Arduino IDE)
+# ESP32-C3 + OLED Setup (VS Code + PlatformIO)
 
-Objetivo: subir rapidamente o lado ESP para receber dados do Mac e desenhar no OLED, priorizando precisão e baixa latência.
+Objetivo: manter um setup reproduzível para o firmware ESP32-C3 OLED com foco em stream serial USB para desenho em tempo real.
 
-## 1) Pré-requisitos
-- Arduino IDE 2.x instalado no Mac.
-- Cabo USB de dados (não apenas carga).
-- ESP32-C3 (placa selecionada como `ESP32C3 Dev Module`).
-- OLED I2C compatível com U8g2 (ex.: SSD1306 128x64).
+## 1) Stack usada no projeto
+- VS Code + extensão PlatformIO.
+- Framework Arduino no PlatformIO.
+- Board inicial: `esp32-c3-devkitm-1` (perfil compatível para o supermini usado no MVP).
+- Display: OLED onboard via I2C (pinos `GPIO5` SDA e `GPIO6` SCL).
+- Biblioteca gráfica: `U8g2`.
 
-## 2) Instalação do core ESP32 (Arduino)
-1. Abra Arduino IDE.
-2. Vá em preferências e adicione a URL do Board Manager do ESP32 (Espressif).
-3. Em Boards Manager, instale `esp32` (Espressif Systems).
-4. Selecione a placa `ESP32C3 Dev Module`.
+## 2) `platformio.ini` de referência
+Arquivo: `apps/esp32-c3-oled/platformio.ini`
 
-## 3) Instalação da biblioteca gráfica
-1. Abra Library Manager.
-2. Instale `U8g2` (autor: olikraus).
-3. Reinicie o IDE se a biblioteca não aparecer imediatamente na lista de includes.
+Pontos importantes:
+- `src_dir = firmware/src`
+- `board = esp32-c3-devkitm-1`
+- `framework = arduino`
+- `monitor_speed = 115200`
+- `lib_deps = olikraus/U8g2`
+- Flags USB atuais:
+  - `-D ARDUINO_USB_MODE=1`
+  - `-D ARDUINO_USB_CDC_ON_BOOT=0`
 
-## 4) Configuração de porta e upload
-1. Conecte o ESP32-C3 por USB.
-2. Selecione a porta serial correta (`/dev/cu.*` no macOS).
-3. Faça upload do firmware de teste para validar boot + display.
-4. Abra Serial Monitor para validar logs de inicialização.
+Observação:
+- As flags USB afetam diretamente disponibilidade de `Serial`/`USBSerial` e estabilidade de comunicação com o host.
 
-## 5) Ordem de implementação (sem código)
-1. Inicializar OLED e testar desenho local (sem comunicação externa).
-2. Definir protocolo serial mínimo para comandos de desenho.
-3. Implementar parser robusto no ESP32-C3.
-4. Renderizar pontos/linhas recebidos em tempo real.
-5. Medir latência (recepção -> desenho) e ajustar buffer.
+## 3) Porta serial no macOS
+Descobrir portas:
+```bash
+pio device list
+```
 
-## 6) Protocolo inicial recomendado
-Comandos necessários no MVP:
-- `PING`: teste de comunicação
-- `CLEAR`: limpa tela
-- `DOWN`: início do traço
-- `MOVE x y`: continuidade do traço
-- `UP`: fim do traço
+Porta típica encontrada no projeto:
+- `/dev/cu.usbmodem101` (`USB JTAG/serial debug unit`, VID:PID `303A:1001`).
 
-Regras operacionais:
-- Ignorar pacotes inválidos.
-- Não bloquear loop de renderização por leitura serial.
-- Limitar fila para evitar atraso acumulado.
+## 4) Build e upload
+No diretório `apps/esp32-c3-oled`:
+```bash
+pio run -e esp32c3
+pio run -e esp32c3 -t upload
+pio device monitor -b 115200
+```
 
-## 7) Ajustes para precisão
-- A resolução de entrada deve ser convertida para resolução OLED no Mac.
-- No ESP, desenhar linha entre ponto anterior e atual para evitar lacunas.
-- Aplicar política de descarte quando taxa de entrada for maior que taxa de render.
+## 5) Contrato serial realmente usado (v1)
+Referência: `packages/gesture-contract/serial-protocol-v1.md`
 
-## 8) Checklist de pronto (lado ESP)
-- Boot estável e reconexão por USB funcionando.
-- OLED responde a comando local e remoto.
-- `CLEAR`, `DOWN/MOVE/UP` funcionando sem travar.
-- Sessão contínua de 10 minutos sem reset inesperado.
+Comandos válidos:
+- `PING`
+- `CLEAR`
+- `DRAW`
 
-## 9) Próximo passo após USB
-- Manter mesma semântica de comando e trocar apenas transporte para Wi-Fi (se necessário).
-- USB permanece referência de debug por ser mais previsível para tuning de latência.
+Formato:
+- `<TYPE>|<SEQ>|<PAYLOAD>|<CRC>\n`
+
+Obs:
+- O contrato antigo `DOWN/MOVE/UP` foi substituído por `DRAW` com lista de pontos.
+
+## 6) Calibração de canvas no firmware
+Padrão registrado no firmware:
+- `CALIB_X_OFFSET = 28`
+- `CALIB_Y_OFFSET = 26`
+- `CALIB_W = 72`
+- `CALIB_H = 32`
+
+Efeito:
+- Host envia coordenadas lógicas `72x32`.
+- Firmware aplica apenas offset físico para o OLED real.
+
+## 7) Troubleshooting rápido
+- Build falha com erro de `Serial` não declarado:
+  - revisar combinação de `ARDUINO_USB_MODE`/`ARDUINO_USB_CDC_ON_BOOT`;
+  - validar alias serial em `main.cpp` para o backend ativo.
+- Host envia mas OLED não muda:
+  - confirmar upload no firmware mais recente;
+  - confirmar porta usada no host (`/dev/cu.*` ou `/dev/tty.*`);
+  - habilitar diagnóstico visual de RX no OLED (`ENABLE_RX_VISUAL_DIAG`).
+- Delay/perda sob carga:
+  - esperado em picos; firmware usa fila curta com descarte do mais antigo;
+  - reduzir taxa efetiva no host (`max_draw_fps`, `min_oled_step_px`).
