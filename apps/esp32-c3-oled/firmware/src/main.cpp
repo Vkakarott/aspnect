@@ -8,7 +8,7 @@
 
 // 128x64 controller; drawing is focused on the 72x40 visible window of this board.
 U8G2_SSD1306_128X64_NONAME_F_HW_I2C display(U8G2_R0, U8X8_PIN_NONE);
-HardwareSerial& portSerial = Serial0;
+HardwareSerial& portSerial = Serial;
 
 static constexpr uint8_t OLED_SDA_PIN = 5;
 static constexpr uint8_t OLED_SCL_PIN = 6;
