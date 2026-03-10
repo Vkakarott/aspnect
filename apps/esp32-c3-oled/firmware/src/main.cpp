@@ -18,6 +18,7 @@ static int CALIB_Y_OFFSET = 26;
 static int CALIB_W = 72;
 static int CALIB_H = 32;
 static int CALIB_CROSS_HALF = 3;
+static constexpr bool ENABLE_SERIAL_DEBUG = false;
 
 void drawStartupFrame() {
   const int left = CALIB_X_OFFSET;
@@ -41,10 +42,12 @@ void drawStartupFrame() {
 
   display.sendBuffer();
 
-  portSerial.printf(
-      "calib: offset=(%d,%d) size=(%d,%d) center=(%d,%d) corners=[(%d,%d),(%d,%d),(%d,%d),(%d,%d)]\n",
-      CALIB_X_OFFSET, CALIB_Y_OFFSET, CALIB_W, CALIB_H, centerX, centerY, left, top, right, top, left,
-      bottom, right, bottom);
+  if (ENABLE_SERIAL_DEBUG) {
+    portSerial.printf(
+        "calib: offset=(%d,%d) size=(%d,%d) center=(%d,%d) corners=[(%d,%d),(%d,%d),(%d,%d),(%d,%d)]\n",
+        CALIB_X_OFFSET, CALIB_Y_OFFSET, CALIB_W, CALIB_H, centerX, centerY, left, top, right, top, left,
+        bottom, right, bottom);
+  }
 }
 
 void setup() {
@@ -77,12 +80,16 @@ void loop() {
     ParseError err = ParseError::None;
 
     if (!parseSerialFrame(line.data, frame, err)) {
-      portSerial.printf("rx: reject line='%s' reason=%s\n", line.data, parseErrorToString(err));
+      if (ENABLE_SERIAL_DEBUG) {
+        portSerial.printf("rx: reject line='%s' reason=%s\n", line.data, parseErrorToString(err));
+      }
       continue;
     }
 
     if (!commandQueuePush(frame)) {
-      portSerial.println("rx: queue push failed");
+      if (ENABLE_SERIAL_DEBUG) {
+        portSerial.println("rx: queue push failed");
+      }
     }
   }
 
@@ -90,17 +97,23 @@ void loop() {
   if (commandQueuePop(next)) {
     switch (next.type) {
       case FrameType::Ping:
-        portSerial.printf("run: PING seq=%u queue=%u dropped=%lu\n", next.seq, commandQueueSize(),
-                          commandQueueDroppedOldestCount());
+        if (ENABLE_SERIAL_DEBUG) {
+          portSerial.printf("run: PING seq=%u queue=%u dropped=%lu\n", next.seq, commandQueueSize(),
+                            commandQueueDroppedOldestCount());
+        }
         break;
       case FrameType::Clear:
-        portSerial.printf("run: CLEAR seq=%u queue=%u dropped=%lu\n", next.seq, commandQueueSize(),
-                          commandQueueDroppedOldestCount());
+        if (ENABLE_SERIAL_DEBUG) {
+          portSerial.printf("run: CLEAR seq=%u queue=%u dropped=%lu\n", next.seq, commandQueueSize(),
+                            commandQueueDroppedOldestCount());
+        }
         rendererApplyFrame(next);
         break;
       case FrameType::Draw:
-        portSerial.printf("run: DRAW seq=%u points=%u queue=%u dropped=%lu\n", next.seq, next.pointCount,
-                          commandQueueSize(), commandQueueDroppedOldestCount());
+        if (ENABLE_SERIAL_DEBUG) {
+          portSerial.printf("run: DRAW seq=%u points=%u queue=%u dropped=%lu\n", next.seq, next.pointCount,
+                            commandQueueSize(), commandQueueDroppedOldestCount());
+        }
         rendererApplyFrame(next);
         break;
     }
