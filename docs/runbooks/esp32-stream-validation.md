@@ -1,0 +1,29 @@
+# ESP32 Stream Validation (10 min)
+
+Objetivo: validar estabilidade da recepção serial + render contínuo no OLED.
+
+## Pré-requisitos
+- Firmware ESP atualizado e em execução.
+- Porta serial conhecida (ex.: `/dev/cu.usbmodem101`).
+- Python com `pyserial` instalado no host.
+
+## Comando
+```bash
+cd apps/esp32-c3-oled
+automation=false python3 test/host_stream_smoke.py --port /dev/cu.usbmodem101 --seconds 600 --fps 20
+```
+
+## O que observar no ESP (Serial Monitor)
+- Mensagens `run: DRAW`, `run: CLEAR`, `run: PING` sem travamentos.
+- `dropped=` deve ficar baixo e estável.
+- Nenhum reset inesperado durante os 10 minutos.
+
+## Critério de aprovado
+- Sem reboot/lock do ESP.
+- Display continua responsivo até o fim do teste.
+- Não há degradação progressiva de latência visível.
+
+## Ajustes rápidos se falhar
+- Reduzir `--fps` (ex.: de 20 para 15).
+- Aumentar `minStepPx` no renderer para `2`.
+- Rever qualidade do cabo USB e energia da porta.
