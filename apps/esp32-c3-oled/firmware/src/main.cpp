@@ -1,8 +1,8 @@
 #include <Arduino.h>
 #include <Wire.h>
 #include <U8g2lib.h>
-#if defined(ARDUINO_USB_MODE) && ARDUINO_USB_MODE
-#include <HWCDC.h>
+#if defined(ARDUINO_USB_CDC_ON_BOOT) && ARDUINO_USB_CDC_ON_BOOT
+#include <USBCDC.h>
 #endif
 #include "command_queue.h"
 #include "frame_parser.h"
@@ -11,8 +11,8 @@
 
 // 128x64 controller; drawing is focused on the 72x40 visible window of this board.
 U8G2_SSD1306_128X64_NONAME_F_HW_I2C display(U8G2_R0, U8X8_PIN_NONE);
-#if defined(ARDUINO_USB_MODE) && ARDUINO_USB_MODE && (!defined(ARDUINO_USB_CDC_ON_BOOT) || !ARDUINO_USB_CDC_ON_BOOT)
-HWCDC& portSerial = USBSerial;
+#if defined(ARDUINO_USB_CDC_ON_BOOT) && ARDUINO_USB_CDC_ON_BOOT
+USBCDC& portSerial = Serial;
 #else
 HardwareSerial& portSerial = Serial;
 #endif
