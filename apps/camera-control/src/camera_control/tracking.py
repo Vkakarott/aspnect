@@ -46,13 +46,18 @@ class HandTracker:
         min_tracking_confidence: float,
         max_num_hands: int,
     ) -> None:
-        if not hasattr(mp, "solutions"):
-            raise RuntimeError(
-                "MediaPipe sem API 'solutions' neste ambiente. "
-                "Use Python 3.11 e mediapipe==0.10.14."
-            )
+        solutions = getattr(mp, "solutions", None)
+        if solutions is None:
+            try:
+                from mediapipe.python import solutions as mp_python_solutions
+            except Exception as exc:
+                raise RuntimeError(
+                    "MediaPipe sem API de solutions neste ambiente. "
+                    "Use Python 3.11 com mediapipe >=0.10.30,<0.11."
+                ) from exc
+            solutions = mp_python_solutions
 
-        self._mp_hands = mp.solutions.hands
+        self._mp_hands = solutions.hands
         self._hands = self._mp_hands.Hands(
             static_image_mode=False,
             model_complexity=1,
@@ -60,7 +65,7 @@ class HandTracker:
             min_detection_confidence=min_detection_confidence,
             min_tracking_confidence=min_tracking_confidence,
         )
-        self._drawer = mp.solutions.drawing_utils
+        self._drawer = solutions.drawing_utils
 
     def close(self) -> None:
         self._hands.close()
