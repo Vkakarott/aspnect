@@ -26,6 +26,7 @@ class TrackingConfig:
     min_detection_confidence: float = 0.6
     min_tracking_confidence: float = 0.6
     max_num_hands: int = 1
+    hand_landmarker_task_path: str = "assets/models/hand_landmarker.task"
 
 
 @dataclass(frozen=True)

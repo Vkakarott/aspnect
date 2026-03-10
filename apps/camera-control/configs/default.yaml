@@ -12,6 +12,7 @@ tracking:
   min_detection_confidence: 0.6
   min_tracking_confidence: 0.6
   max_num_hands: 1
+  hand_landmarker_task_path: assets/models/hand_landmarker.task
 
 gesture:
   pinch_clear_distance_norm: 0.05

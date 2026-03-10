@@ -111,6 +111,7 @@ def run() -> int:
         min_detection_confidence=cfg.tracking.min_detection_confidence,
         min_tracking_confidence=cfg.tracking.min_tracking_confidence,
         max_num_hands=cfg.tracking.max_num_hands,
+        hand_landmarker_task_path=cfg.tracking.hand_landmarker_task_path,
     )
 
     ret, frame = cap.read()
