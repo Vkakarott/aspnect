@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -62,6 +63,10 @@ def pixel_to_oled(x: int, y: int, roi: Roi, cfg: RuntimeConfig) -> OledPoint:
     ox = int(np.clip(rx * (cfg.oled.width - 1), 0, cfg.oled.width - 1))
     oy = int(np.clip(ry * (cfg.oled.height - 1), 0, cfg.oled.height - 1))
     return OledPoint(x=ox, y=oy)
+
+
+def oled_step(a: OledPoint, b: OledPoint) -> int:
+    return max(abs(a.x - b.x), abs(a.y - b.y))
 
 
 def draw_overlay(frame: np.ndarray, canvas: np.ndarray, roi: Roi, status: str) -> None:
@@ -129,6 +134,7 @@ def run() -> int:
 
     last_draw_px: tuple[int, int] | None = None
     last_draw_oled: OledPoint | None = None
+    last_serial_send_ts = 0.0
     pinch_frames = 0
     clear_cooldown = 0
 
@@ -167,6 +173,7 @@ def run() -> int:
                 canvas.fill(0)
                 last_draw_px = None
                 last_draw_oled = None
+                last_serial_send_ts = 0.0
                 clear_cooldown = cfg.gesture.clear_cooldown_frames
                 if serial_client is not None:
                     serial_client.send_clear()
@@ -199,18 +206,29 @@ def run() -> int:
 
                     current_oled = pixel_to_oled(fingertip_x, fingertip_y, roi, cfg)
                     if serial_client is not None:
+                        now = time.monotonic()
+                        min_interval = 1.0 / max(cfg.gesture.max_draw_fps, 1.0)
+                        can_send_now = (now - last_serial_send_ts) >= min_interval
+
                         if last_draw_oled is None:
-                            serial_client.send_draw_points([current_oled])
+                            if can_send_now:
+                                serial_client.send_draw_points([current_oled])
+                                last_serial_send_ts = now
                         else:
-                            serial_client.send_draw_points([last_draw_oled, current_oled])
+                            step = oled_step(last_draw_oled, current_oled)
+                            if step >= cfg.gesture.min_oled_step_px and can_send_now:
+                                serial_client.send_draw_points([last_draw_oled, current_oled])
+                                last_serial_send_ts = now
                     last_draw_oled = current_oled
                     last_draw_px = (fingertip_x, fingertip_y)
                 else:
                     last_draw_px = None
                     last_draw_oled = None
+                    last_serial_send_ts = 0.0
         else:
             last_draw_px = None
             last_draw_oled = None
+            last_serial_send_ts = 0.0
             pinch_frames = 0
 
         draw_overlay(frame, canvas, roi, status)
@@ -223,6 +241,7 @@ def run() -> int:
             canvas.fill(0)
             last_draw_px = None
             last_draw_oled = None
+            last_serial_send_ts = 0.0
             if serial_client is not None:
                 serial_client.send_clear()
 

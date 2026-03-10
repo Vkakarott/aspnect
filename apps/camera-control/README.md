@@ -57,5 +57,7 @@ PYTHONPATH=src python -m camera_control --serial-port /dev/tty.usbmodemXXXX --ba
 ## Ajustes úteis
 - Trocar sensibilidade da pinça: `gesture.pinch_clear_distance_norm`.
 - Exigir mais/menos tempo para apagar: `gesture.pinch_hold_frames`.
+- Reduzir jitter/ruído no envio serial: `gesture.min_oled_step_px`.
+- Limitar taxa de envio para o ESP: `gesture.max_draw_fps`.
 - Aumentar/reduzir área da caixa: `overlay.roi_fill_ratio`.
 - Trocar resolução da câmera: `camera.frame_width` / `camera.frame_height`.
