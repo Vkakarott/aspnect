@@ -1,0 +1,23 @@
+oled:
+  width: 72
+  height: 32
+
+camera:
+  camera_index: 0
+  frame_width: 1280
+  frame_height: 720
+  mirror_preview: true
+
+tracking:
+  min_detection_confidence: 0.6
+  min_tracking_confidence: 0.6
+  max_num_hands: 1
+
+gesture:
+  pinch_clear_distance_norm: 0.05
+  pinch_hold_frames: 8
+  clear_cooldown_frames: 24
+
+overlay:
+  roi_fill_ratio: 0.78
+  window_name: ESPNECT Camera Input

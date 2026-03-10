@@ -17,9 +17,9 @@
 - [ ] Implementar parser serial robusto no ESP
 - [ ] Implementar render de traço (`DOWN -> MOVE -> UP`)
 - [ ] Validar stream contínuo por USB por 10 minutos
-- [ ] Implementar pipeline da câmera (detecção de dedo)
-- [ ] Mapear ROI da câmera para área OLED (72x32 + offset 28,26)
-- [ ] Enviar pontos do Python para ESP via serial
+- [x] Implementar pipeline da câmera (detecção de dedo)
+- [x] Mapear ROI da câmera para área OLED (72x32 + offset 28,26)
+- [x] Enviar pontos do Python para ESP via serial
 - [ ] Ajustar precisão (suavização, deadzone, jitter)
 - [ ] Teste fim-a-fim: gesto na câmera desenha no OLED
 
