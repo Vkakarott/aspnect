@@ -1,0 +1,27 @@
+# MVP Task Tracker (ESP32-C3 OLED + Camera)
+
+## Status atual
+- [x] Estruturar monorepo (`apps/camera-control` + `apps/esp32-c3-oled`)
+- [x] Definir arquitetura inicial e documentação base
+- [x] Configurar dependências Python (OpenCV/MediaPipe/etc.)
+- [x] Inicializar projeto ESP no VS Code com PlatformIO
+- [x] Definir board inicial (`esp32-c3-devkitm-1`)
+- [x] Confirmar conexão serial da placa (`/dev/cu.usbmodem101`)
+- [x] Criar `platformio.ini` com paths `firmware/*`
+- [ ] Adicionar biblioteca `U8g2` no ambiente PlatformIO
+- [ ] Subir primeiro firmware e validar build/upload
+- [ ] Validar OLED onboard (I2C `0x3C`, pinos `GPIO5/GPIO6`)
+- [ ] Validar desenho local no display (sem dados externos)
+- [ ] Definir contrato serial MVP (`PING/CLEAR/DOWN/MOVE/UP`)
+- [ ] Implementar parser serial robusto no ESP
+- [ ] Implementar render de traço (`DOWN -> MOVE -> UP`)
+- [ ] Validar stream contínuo por USB por 10 minutos
+- [ ] Implementar pipeline da câmera (detecção de dedo)
+- [ ] Mapear ROI da câmera para área OLED (72x40 + offset)
+- [ ] Enviar pontos do Python para ESP via serial
+- [ ] Ajustar precisão (suavização, deadzone, jitter)
+- [ ] Teste fim-a-fim: gesto na câmera desenha no OLED
+
+## Regras de uso
+- Ao concluir uma task, trocar `[ ]` por `[x]`.
+- Commits devem fechar tarefas específicas sempre que possível.
