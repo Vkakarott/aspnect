@@ -38,7 +38,7 @@ Checklist parser:
 - Validar `TYPE`.
 - Validar `SEQ` numérico.
 - Calcular/validar `CRC`.
-- Para `DRAW`, parsear pontos `x,y` e validar faixa `72x40`.
+- Para `DRAW`, parsear pontos `x,y` e validar faixa `72x32`.
 
 Critério de pronto:
 - Parser aceita exemplos válidos e rejeita inválidos previsivelmente.
@@ -50,8 +50,8 @@ Objetivo:
 - `DRAW` conecta pontos em sequência.
 
 Detalhes práticos:
-- Trabalhar em coordenada lógica `72x40`.
-- Aplicar offset físico na hora de desenhar (`+30`, `+12`).
+- Trabalhar em coordenada lógica `72x32`.
+- Aplicar offset físico calibrado na hora de desenhar (`+28`, `+26`).
 - Guardar último ponto desenhado para continuidade entre frames.
 
 Critério de pronto:
@@ -86,7 +86,7 @@ Objetivo:
 - Trocar host fake por pipeline real da câmera.
 
 Regras no host:
-- Converter ROI para `72x40`.
+- Converter ROI para `72x32`.
 - Filtrar jitter (suavização + deadzone).
 - Enviar `DRAW` na taxa 20-30 FPS.
 

@@ -9,12 +9,17 @@ Objetivo: transportar pontos de desenho com baixa latência e parsing simples no
 - Charset: ASCII.
 
 ## 2) Canvas lógico
-- Tamanho lógico: `72x40`.
+- Tamanho lógico: `72x32`.
 - Limites válidos:
   - `x`: `0..71`
-  - `y`: `0..39`
+  - `y`: `0..31`
 - O host (Mac) deve enviar pontos já convertidos para esse espaço.
 - O ESP aplica apenas offset físico do display onboard.
+- Padrão calibrado atual no firmware:
+  - `CALIB_X_OFFSET = 28`
+  - `CALIB_Y_OFFSET = 26`
+  - `CALIB_W = 72`
+  - `CALIB_H = 32`
 
 ## 3) Gramática dos frames
 Formato geral:
@@ -47,7 +52,7 @@ Descartar frame se:
 - `TYPE` inválido.
 - `SEQ` inválido.
 - `CRC` inválido.
-- `DRAW` com ponto fora da faixa `72x40`.
+- `DRAW` com ponto fora da faixa `72x32`.
 - `DRAW` sem pontos.
 
 Comportamento em erro:
