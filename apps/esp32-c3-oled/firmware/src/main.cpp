@@ -7,18 +7,40 @@ U8G2_SSD1306_128X64_NONAME_F_HW_I2C display(U8G2_R0, U8X8_PIN_NONE);
 
 static constexpr uint8_t OLED_SDA_PIN = 5;
 static constexpr uint8_t OLED_SCL_PIN = 6;
-static constexpr int VISIBLE_X_OFFSET = 30;
-static constexpr int VISIBLE_Y_OFFSET = 12;
-static constexpr int VISIBLE_W = 72;
-static constexpr int VISIBLE_H = 40;
+// Calibration variables: tweak these until center/corners match the visible OLED area.
+static int CALIB_X_OFFSET = 28;
+static int CALIB_Y_OFFSET = 22;
+static int CALIB_W = 72;
+static int CALIB_H = 40;
+static int CALIB_CROSS_HALF = 3;
 
 void drawStartupFrame() {
+  const int left = CALIB_X_OFFSET;
+  const int top = CALIB_Y_OFFSET;
+  const int right = CALIB_X_OFFSET + CALIB_W - 1;
+  const int bottom = CALIB_Y_OFFSET + CALIB_H - 1;
+  const int centerX = CALIB_X_OFFSET + (CALIB_W / 2);
+  const int centerY = CALIB_Y_OFFSET + (CALIB_H / 2);
+
   display.clearBuffer();
-  display.drawFrame(VISIBLE_X_OFFSET, VISIBLE_Y_OFFSET, VISIBLE_W, VISIBLE_H);
-  display.setFont(u8g2_font_5x7_tf);
-  display.drawStr(VISIBLE_X_OFFSET + 6, VISIBLE_Y_OFFSET + 16, "ESP32-C3 OLED");
-  display.drawStr(VISIBLE_X_OFFSET + 6, VISIBLE_Y_OFFSET + 27, "Serial Ready");
+  display.drawFrame(CALIB_X_OFFSET, CALIB_Y_OFFSET, CALIB_W, CALIB_H);
+
+  // Corner markers for boundary tuning.
+  display.drawPixel(left, top);
+  display.drawPixel(right, top);
+  display.drawPixel(left, bottom);
+  display.drawPixel(right, bottom);
+
+  // Center marker.
+  display.drawLine(centerX - CALIB_CROSS_HALF, centerY, centerX + CALIB_CROSS_HALF, centerY);
+  display.drawLine(centerX, centerY - CALIB_CROSS_HALF, centerX, centerY + CALIB_CROSS_HALF);
+
   display.sendBuffer();
+
+  Serial.printf(
+      "calib: offset=(%d,%d) size=(%d,%d) center=(%d,%d) corners=[(%d,%d),(%d,%d),(%d,%d),(%d,%d)]\n",
+      CALIB_X_OFFSET, CALIB_Y_OFFSET, CALIB_W, CALIB_H, centerX, centerY, left, top, right, top, left,
+      bottom, right, bottom);
 }
 
 void setup() {
