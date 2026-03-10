@@ -2,6 +2,7 @@
 #include <Wire.h>
 #include <U8g2lib.h>
 #include "frame_parser.h"
+#include "renderer.h"
 #include "serial_reader.h"
 
 // 128x64 controller; drawing is focused on the 72x40 visible window of this board.
@@ -52,9 +53,15 @@ void setup() {
   Wire.begin(OLED_SDA_PIN, OLED_SCL_PIN);
   display.begin();
   drawStartupFrame();
+  rendererInit(display, RendererConfig{
+                            static_cast<uint8_t>(CALIB_X_OFFSET),
+                            static_cast<uint8_t>(CALIB_Y_OFFSET),
+                            static_cast<uint8_t>(CALIB_W),
+                            static_cast<uint8_t>(CALIB_H),
+                        });
   serialReaderInit(Serial);
 
-  Serial.println("boot: display test rendered, serial parser ready");
+  Serial.println("boot: display test rendered, serial parser + renderer ready");
 }
 
 void loop() {
@@ -76,9 +83,11 @@ void loop() {
         break;
       case FrameType::Clear:
         Serial.printf("rx: CLEAR seq=%u\n", frame.seq);
+        rendererApplyFrame(frame);
         break;
       case FrameType::Draw:
         Serial.printf("rx: DRAW seq=%u points=%u\n", frame.seq, frame.pointCount);
+        rendererApplyFrame(frame);
         break;
     }
   }

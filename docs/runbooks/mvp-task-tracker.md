@@ -15,7 +15,7 @@
 - [x] Validar desenho local no display (sem dados externos)
 - [x] Definir contrato serial MVP (`PING/CLEAR/DOWN/MOVE/UP`)
 - [x] Implementar parser serial robusto no ESP
-- [ ] Implementar render de traço (`DOWN -> MOVE -> UP`)
+- [x] Implementar render de traço (`DOWN -> MOVE -> UP`)
 - [ ] Validar stream contínuo por USB por 10 minutos
 - [x] Implementar pipeline da câmera (detecção de dedo)
 - [x] Mapear ROI da câmera para área OLED (72x32 + offset 28,26)
