@@ -10,9 +10,9 @@
 - [x] Criar `platformio.ini` com paths `firmware/*`
 - [x] Adicionar biblioteca `U8g2` no ambiente PlatformIO
 - [x] Criar firmware mínimo manual para validação de boot/serial/OLED
-- [ ] Subir primeiro firmware e validar build/upload
-- [ ] Validar OLED onboard (I2C `0x3C`, pinos `GPIO5/GPIO6`)
-- [ ] Validar desenho local no display (sem dados externos)
+- [x] Subir primeiro firmware e validar build/upload
+- [x] Validar OLED onboard (I2C `0x3C`, pinos `GPIO5/GPIO6`)
+- [x] Validar desenho local no display (sem dados externos)
 - [ ] Definir contrato serial MVP (`PING/CLEAR/DOWN/MOVE/UP`)
 - [ ] Implementar parser serial robusto no ESP
 - [ ] Implementar render de traço (`DOWN -> MOVE -> UP`)
