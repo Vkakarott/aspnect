@@ -9,9 +9,9 @@ static constexpr uint8_t OLED_SDA_PIN = 5;
 static constexpr uint8_t OLED_SCL_PIN = 6;
 // Calibration variables: tweak these until center/corners match the visible OLED area.
 static int CALIB_X_OFFSET = 28;
-static int CALIB_Y_OFFSET = 22;
+static int CALIB_Y_OFFSET = 26;
 static int CALIB_W = 72;
-static int CALIB_H = 40;
+static int CALIB_H = 32;
 static int CALIB_CROSS_HALF = 3;
 
 void drawStartupFrame() {
@@ -25,7 +25,6 @@ void drawStartupFrame() {
   display.clearBuffer();
   display.drawFrame(CALIB_X_OFFSET, CALIB_Y_OFFSET, CALIB_W, CALIB_H);
 
-  // Corner markers for boundary tuning.
   display.drawPixel(left, top);
   display.drawPixel(right, top);
   display.drawPixel(left, bottom);
