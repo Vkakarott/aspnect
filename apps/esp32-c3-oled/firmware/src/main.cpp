@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <Wire.h>
 #include <U8g2lib.h>
+#include "command_queue.h"
 #include "frame_parser.h"
 #include "renderer.h"
 #include "serial_reader.h"
@@ -60,8 +61,9 @@ void setup() {
                             static_cast<uint8_t>(CALIB_H),
                         });
   serialReaderInit(Serial);
+  commandQueueInit();
 
-  Serial.println("boot: display test rendered, serial parser + renderer ready");
+  Serial.println("boot: display test rendered, serial parser + queue + renderer ready");
 }
 
 void loop() {
@@ -77,17 +79,27 @@ void loop() {
       continue;
     }
 
-    switch (frame.type) {
+    if (!commandQueuePush(frame)) {
+      Serial.println("rx: queue push failed");
+    }
+  }
+
+  ParsedFrame next{};
+  if (commandQueuePop(next)) {
+    switch (next.type) {
       case FrameType::Ping:
-        Serial.printf("rx: PING seq=%u\n", frame.seq);
+        Serial.printf("run: PING seq=%u queue=%u dropped=%lu\n", next.seq, commandQueueSize(),
+                      commandQueueDroppedOldestCount());
         break;
       case FrameType::Clear:
-        Serial.printf("rx: CLEAR seq=%u\n", frame.seq);
-        rendererApplyFrame(frame);
+        Serial.printf("run: CLEAR seq=%u queue=%u dropped=%lu\n", next.seq, commandQueueSize(),
+                      commandQueueDroppedOldestCount());
+        rendererApplyFrame(next);
         break;
       case FrameType::Draw:
-        Serial.printf("rx: DRAW seq=%u points=%u\n", frame.seq, frame.pointCount);
-        rendererApplyFrame(frame);
+        Serial.printf("run: DRAW seq=%u points=%u queue=%u dropped=%lu\n", next.seq, next.pointCount,
+                      commandQueueSize(), commandQueueDroppedOldestCount());
+        rendererApplyFrame(next);
         break;
     }
   }
