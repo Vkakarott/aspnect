@@ -46,6 +46,12 @@ class HandTracker:
         min_tracking_confidence: float,
         max_num_hands: int,
     ) -> None:
+        if not hasattr(mp, "solutions"):
+            raise RuntimeError(
+                "MediaPipe sem API 'solutions' neste ambiente. "
+                "Use Python 3.11 e mediapipe==0.10.14."
+            )
+
         self._mp_hands = mp.solutions.hands
         self._hands = self._mp_hands.Hands(
             static_image_mode=False,

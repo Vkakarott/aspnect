@@ -19,9 +19,12 @@ Aplicação Python para capturar a câmera, detectar mão com OpenCV + MediaPipe
 - `tests/test_protocol.py`: teste básico do protocolo.
 
 ## Setup
+Recomendado:
+- Python `3.11.x` (compatível com `mediapipe==0.10.14` e API `mp.solutions` usada neste projeto).
+
 ```bash
 cd apps/camera-control
-python3 -m venv .venv
+python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 pip install -r requirements-dev.txt
