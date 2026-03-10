@@ -28,6 +28,7 @@ static int CALIB_W = 72;
 static int CALIB_H = 32;
 static int CALIB_CROSS_HALF = 3;
 static constexpr bool ENABLE_SERIAL_DEBUG = false;
+static constexpr bool ENABLE_RX_VISUAL_DIAG = true;
 
 void drawStartupFrame() {
   const int left = CALIB_X_OFFSET;
@@ -85,6 +86,15 @@ void loop() {
 
   SerialLine line{};
   while (serialReaderPopLine(line)) {
+    if (ENABLE_RX_VISUAL_DIAG) {
+      static bool rawBlink = false;
+      rawBlink = !rawBlink;
+      display.setDrawColor(rawBlink ? 1 : 0);
+      display.drawPixel(CALIB_X_OFFSET, CALIB_Y_OFFSET);
+      display.setDrawColor(1);
+      display.sendBuffer();
+    }
+
     ParsedFrame frame{};
     ParseError err = ParseError::None;
 
@@ -93,6 +103,15 @@ void loop() {
         portSerial.printf("rx: reject line='%s' reason=%s\n", line.data, parseErrorToString(err));
       }
       continue;
+    }
+
+    if (ENABLE_RX_VISUAL_DIAG) {
+      static bool validBlink = false;
+      validBlink = !validBlink;
+      display.setDrawColor(validBlink ? 1 : 0);
+      display.drawPixel(CALIB_X_OFFSET + 1, CALIB_Y_OFFSET);
+      display.setDrawColor(1);
+      display.sendBuffer();
     }
 
     if (!commandQueuePush(frame)) {
