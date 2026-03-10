@@ -34,8 +34,8 @@ class GestureConfig:
     pinch_clear_distance_norm: float = 0.05
     pinch_hold_frames: int = 8
     clear_cooldown_frames: int = 24
-    min_oled_step_px: int = 2
-    max_draw_fps: float = 18.0
+    min_oled_step_px: int = 3
+    max_draw_fps: float = 10.0
 
 
 @dataclass(frozen=True)

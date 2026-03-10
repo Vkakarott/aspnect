@@ -18,8 +18,8 @@ gesture:
   pinch_clear_distance_norm: 0.05
   pinch_hold_frames: 8
   clear_cooldown_frames: 24
-  min_oled_step_px: 2
-  max_draw_fps: 18.0
+  min_oled_step_px: 3
+  max_draw_fps: 10.0
 
 overlay:
   roi_fill_ratio: 0.78

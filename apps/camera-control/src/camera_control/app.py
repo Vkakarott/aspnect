@@ -217,7 +217,8 @@ def run() -> int:
                         else:
                             step = oled_step(last_draw_oled, current_oled)
                             if step >= cfg.gesture.min_oled_step_px and can_send_now:
-                                serial_client.send_draw_points([last_draw_oled, current_oled])
+                                # ESP renderer already stitches consecutive points.
+                                serial_client.send_draw_points([current_oled])
                                 last_serial_send_ts = now
                     last_draw_oled = current_oled
                     last_draw_px = (fingertip_x, fingertip_y)
