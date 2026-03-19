@@ -5,6 +5,7 @@ Objetivo: registrar o que aprendemos na integração fim-a-fim e o ganho real de
 ## Resultado final
 - O fluxo câmera -> serial -> ESP -> OLED funcionou e cumpriu o propósito.
 - Ainda existe perda pontual de frames e pequenos delays em picos, mas o comportamento ficou previsível e utilizável.
+- A extensão para `Heltec WiFi LoRa 32 V2` reaproveita esse aprendizado, mas precisa respeitar as diferenças de hardware entre `ESP32-C3`, `ESP32` clássico e `Heltec V3`.
 
 ## O que os bugfixes trouxeram
 
@@ -44,6 +45,9 @@ Ganho:
 - Build voltou a ficar reproduzível.
 - Canal serial ficou funcional para testes contínuos.
 
+Aplicação na Heltec V2:
+- Como a placa usa `CP2102`, o caminho mais seguro para esta extensão é manter `Serial` e evitar a lógica de USB nativo herdada do `ESP32-C3`.
+
 ### 4) Fix de throughput para reduzir timeout
 Problema:
 - Escritas repetidas e taxa alta saturavam serial (`Serial write timeout`), criando backlog e sensação de travamento.
@@ -80,6 +84,7 @@ Ganho:
 - Instabilidade de porta serial no macOS (`/dev/cu.*` vs `/dev/tty.*`) ainda pode ocorrer entre sessões.
 - Sensibilidade a iluminação/ruído de câmera ainda impacta jitter.
 - Configuração de backend USB no ESP pode variar entre versões de core/framework.
+- A `Heltec WiFi LoRa 32 V2` não deve ser tratada como equivalente à `V3`, porque a própria Heltec informa mudança de MCU entre elas.
 
 ## Próximos passos recomendados
 1. Consolidar teste de soak de 10 minutos como critério de release local.

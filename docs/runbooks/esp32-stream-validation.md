@@ -7,6 +7,10 @@ Objetivo: validar estabilidade da recepção serial + render contínuo no OLED.
 - Porta serial conhecida (ex.: `/dev/cu.usbmodem101`).
 - Python com `pyserial` instalado no host.
 
+Para a `Heltec WiFi LoRa 32 V2`:
+- a porta pode não ser `/dev/cu.usbmodem101`, porque a placa usa USB-serial `CP2102`;
+- confirme o device atual antes de rodar o smoke test.
+
 ## Comando
 ```bash
 cd apps/esp32-c3-oled
@@ -27,3 +31,4 @@ automation=false python3 test/host_stream_smoke.py --port /dev/cu.usbmodem101 --
 - Reduzir `--fps` (ex.: de 20 para 15).
 - Aumentar `minStepPx` no renderer para `2`.
 - Rever qualidade do cabo USB e energia da porta.
+- Confirmar que a placa testada e mesmo a `Heltec WiFi LoRa 32 V2`, e nao a `V3`.

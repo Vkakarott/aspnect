@@ -1,34 +1,26 @@
 #include <Arduino.h>
 #include <Wire.h>
 #include <U8g2lib.h>
-#if defined(ARDUINO_USB_MODE) && ARDUINO_USB_MODE
-#include <HWCDC.h>
-#endif
 #include "command_queue.h"
 #include "frame_parser.h"
 #include "renderer.h"
 #include "serial_reader.h"
 
-// 128x64 controller; drawing is focused on the 72x40 visible window of this board.
-U8G2_SSD1306_128X64_NONAME_F_HW_I2C display(U8G2_R0, U8X8_PIN_NONE);
-#if defined(ARDUINO_USB_MODE) && ARDUINO_USB_MODE && (!defined(ARDUINO_USB_CDC_ON_BOOT) || !ARDUINO_USB_CDC_ON_BOOT)
-HWCDC& portSerial = USBSerial;
-#elif defined(ARDUINO_USB_CDC_ON_BOOT) && ARDUINO_USB_CDC_ON_BOOT
-HardwareSerial& portSerial = Serial0;
-#else
-HardwareSerial& portSerial = Serial;
-#endif
-
-static constexpr uint8_t OLED_SDA_PIN = 5;
-static constexpr uint8_t OLED_SCL_PIN = 6;
-// Calibration variables: tweak these until center/corners match the visible OLED area.
+static constexpr uint8_t OLED_SDA_PIN = 4;
+static constexpr uint8_t OLED_SCL_PIN = 15;
+static constexpr uint8_t OLED_RST_PIN = 16;
+// Heltec V2 uses a 128x64 controller, but we keep the logical canvas aligned
+// with the existing host protocol until the full pipeline is migrated.
 static int CALIB_X_OFFSET = 28;
-static int CALIB_Y_OFFSET = 26;
+static int CALIB_Y_OFFSET = 16;
 static int CALIB_W = 72;
 static int CALIB_H = 32;
 static int CALIB_CROSS_HALF = 3;
 static constexpr bool ENABLE_SERIAL_DEBUG = false;
 static constexpr bool ENABLE_RX_VISUAL_DIAG = true;
+
+U8G2_SSD1306_128X64_NONAME_F_HW_I2C display(U8G2_R0, OLED_RST_PIN);
+HardwareSerial& portSerial = Serial;
 
 void drawStartupFrame() {
   const int left = CALIB_X_OFFSET;
@@ -63,22 +55,29 @@ void drawStartupFrame() {
 void setup() {
   portSerial.begin(115200);
   delay(150);
-  portSerial.println("boot: starting display init");
+
+  pinMode(OLED_RST_PIN, OUTPUT);
+  digitalWrite(OLED_RST_PIN, LOW);
+  delay(50);
+  digitalWrite(OLED_RST_PIN, HIGH);
+  delay(50);
 
   Wire.begin(OLED_SDA_PIN, OLED_SCL_PIN);
+  Wire.setClock(400000);
   display.begin();
+
   drawStartupFrame();
+
   rendererInit(display, RendererConfig{
-                            static_cast<uint8_t>(CALIB_X_OFFSET),
-                            static_cast<uint8_t>(CALIB_Y_OFFSET),
-                            static_cast<uint8_t>(CALIB_W),
-                            static_cast<uint8_t>(CALIB_H),
-                            1,
-                        });
+    static_cast<uint8_t>(CALIB_X_OFFSET),
+    static_cast<uint8_t>(CALIB_Y_OFFSET),
+    static_cast<uint8_t>(CALIB_W),
+    static_cast<uint8_t>(CALIB_H),
+    1,
+  });
+
   serialReaderInit(portSerial);
   commandQueueInit();
-
-  portSerial.println("boot: display test rendered, serial parser + queue + renderer ready");
 }
 
 void loop() {

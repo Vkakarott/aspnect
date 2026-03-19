@@ -1,5 +1,9 @@
 # MVP Task Tracker (ESP32-C3 OLED + Camera)
 
+Nota:
+- O MVP foi validado primeiro em `ESP32-C3`.
+- A fase atual é uma extensão dessa mesma aplicação para `Heltec WiFi LoRa 32 V2`, preservando protocolo e fluxo de câmera.
+
 ## Status atual
 - [x] Estruturar monorepo (`apps/camera-control` + `apps/esp32-c3-oled`)
 - [x] Definir arquitetura inicial e documentação base
@@ -22,6 +26,7 @@
 - [x] Enviar pontos do Python para ESP via serial
 - [x] Ajustar precisão baseline (deadzone + throttle de envio)
 - [x] Teste fim-a-fim: gesto na câmera desenha no OLED
+- [x] Registrar suporte em andamento para `Heltec WiFi LoRa 32 V2`
 
 ## Regras de uso
 - Ao concluir uma task, trocar `[ ]` por `[x]`.

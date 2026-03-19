@@ -2,6 +2,19 @@
 
 Objetivo: manter um setup reproduzível para o firmware ESP32-C3 OLED com foco em stream serial USB para desenho em tempo real.
 
+## Nota de evolução de hardware
+Este runbook documenta a aplicação embarcada original no `ESP32-C3` e serve como base para a extensão atual com `Heltec WiFi LoRa 32 V2`.
+
+Para a Heltec V2, considerar:
+- MCU: `ESP32`
+- USB-serial onboard: `CP2102`
+- Rádio LoRa: `SX1276/SX1278`
+- Display onboard: OLED `128x64`
+- Frameworks suportados oficialmente: `Arduino`, `MicroPython`, `PlatformIO` e `Espressif IDE`
+
+Importante:
+- A `Heltec WiFi LoRa 32 V2` não é compatível em código com a `V3`, porque o MCU é diferente.
+
 ## 1) Stack usada no projeto
 - VS Code + extensão PlatformIO.
 - Framework Arduino no PlatformIO.
@@ -34,11 +47,22 @@ pio device list
 Porta típica encontrada no projeto:
 - `/dev/cu.usbmodem101` (`USB JTAG/serial debug unit`, VID:PID `303A:1001`).
 
+Para a Heltec V2:
+- como a placa usa `CP2102`, a porta pode aparecer com outro nome no macOS;
+- por isso o `platformio.ini` da extensão não deve ficar preso ao device do ESP32-C3.
+
 ## 4) Build e upload
 No diretório `apps/esp32-c3-oled`:
 ```bash
 pio run -e esp32c3
 pio run -e esp32c3 -t upload
+pio device monitor -b 115200
+```
+
+Para a extensão da Heltec V2, o ambiente atual é:
+```bash
+pio run -e heltec_wifi_lora_32_V2
+pio run -e heltec_wifi_lora_32_V2 -t upload
 pio device monitor -b 115200
 ```
 
@@ -66,6 +90,10 @@ Padrão registrado no firmware:
 Efeito:
 - Host envia coordenadas lógicas `72x32`.
 - Firmware aplica apenas offset físico para o OLED real.
+
+Na Heltec V2:
+- o display físico é `128x64`;
+- o projeto mantém `72x32` como canvas lógico por compatibilidade com a primeira aplicação e com o host atual.
 
 ## 7) Troubleshooting rápido
 - Build falha com erro de `Serial` não declarado:
