@@ -12,8 +12,8 @@ import time
 
 import serial
 
-CANVAS_W = 72
-CANVAS_H = 32
+CANVAS_W = 128
+CANVAS_H = 64
 
 
 def frame_crc(prefix: str) -> str:

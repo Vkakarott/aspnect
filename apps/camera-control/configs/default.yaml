@@ -1,6 +1,6 @@
 oled:
-  width: 72
-  height: 32
+  width: 128
+  height: 64
 
 camera:
   camera_index: 0

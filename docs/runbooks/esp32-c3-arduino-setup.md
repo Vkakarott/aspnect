@@ -82,18 +82,18 @@ Obs:
 
 ## 6) Calibração de canvas no firmware
 Padrão registrado no firmware:
-- `CALIB_X_OFFSET = 28`
-- `CALIB_Y_OFFSET = 26`
-- `CALIB_W = 72`
-- `CALIB_H = 32`
+- `CALIB_X_OFFSET = 0`
+- `CALIB_Y_OFFSET = 0`
+- `CALIB_W = 128`
+- `CALIB_H = 64`
 
 Efeito:
-- Host envia coordenadas lógicas `72x32`.
+- Host envia coordenadas lógicas `128x64`.
 - Firmware aplica apenas offset físico para o OLED real.
 
 Na Heltec V2:
 - o display físico é `128x64`;
-- o projeto mantém `72x32` como canvas lógico por compatibilidade com a primeira aplicação e com o host atual.
+- o projeto usa `128x64` como canvas lógico para aproveitar a tela inteira.
 
 ## 7) Troubleshooting rápido
 - Build falha com erro de `Serial` não declarado:

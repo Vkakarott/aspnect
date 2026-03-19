@@ -5,7 +5,7 @@ Aplicação Python para capturar a câmera, detectar mão com OpenCV + MediaPipe
 ## O que já está implementado
 - Inicialização e loop da câmera.
 - Rastreamento de mão (1 mão) com MediaPipe.
-- Caixa de desenho (ROI) com aspecto do OLED `72x32`.
+- Caixa de desenho (ROI) com aspecto do OLED `128x64`.
 - Desenho somente com dedo indicador (outros dedos recolhidos).
 - Gesto de apagar implementável: pinça (polegar + indicador) por alguns frames.
 - Envio serial no protocolo `packages/gesture-contract/serial-protocol-v1.md` (`PING`, `DRAW`, `CLEAR`).

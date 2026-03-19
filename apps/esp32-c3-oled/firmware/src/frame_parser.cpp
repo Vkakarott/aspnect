@@ -5,8 +5,8 @@
 #include <string.h>
 
 namespace {
-constexpr uint8_t CANVAS_W = 72;
-constexpr uint8_t CANVAS_H = 32;
+constexpr uint8_t CANVAS_W = 128;
+constexpr uint8_t CANVAS_H = 64;
 
 bool parseUint16(const char* s, uint16_t& out) {
   if (s == nullptr || *s == '\0') {

@@ -9,12 +9,10 @@
 static constexpr uint8_t OLED_SDA_PIN = 4;
 static constexpr uint8_t OLED_SCL_PIN = 15;
 static constexpr uint8_t OLED_RST_PIN = 16;
-// Heltec V2 uses a 128x64 controller, but we keep the logical canvas aligned
-// with the existing host protocol until the full pipeline is migrated.
-static int CALIB_X_OFFSET = 28;
-static int CALIB_Y_OFFSET = 16;
-static int CALIB_W = 72;
-static int CALIB_H = 32;
+static int CALIB_X_OFFSET = 0;
+static int CALIB_Y_OFFSET = 0;
+static int CALIB_W = 128;
+static int CALIB_H = 64;
 static int CALIB_CROSS_HALF = 3;
 static constexpr bool ENABLE_SERIAL_DEBUG = false;
 static constexpr bool ENABLE_RX_VISUAL_DIAG = true;

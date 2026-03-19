@@ -22,7 +22,7 @@ Nota:
 - [x] Implementar render de traço (`DRAW` com continuidade entre frames)
 - [ ] Validar stream contínuo por USB por 10 minutos (sem perdas perceptíveis)
 - [x] Implementar pipeline da câmera (detecção de dedo)
-- [x] Mapear ROI da câmera para área OLED (72x32 + offset 28,26)
+- [x] Mapear ROI da câmera para área OLED (`128x64`)
 - [x] Enviar pontos do Python para ESP via serial
 - [x] Ajustar precisão baseline (deadzone + throttle de envio)
 - [x] Teste fim-a-fim: gesto na câmera desenha no OLED
