@@ -140,7 +140,6 @@ void loop() {
         rendererApplyFrame(next);
         break;
     }
-  }
 
   delay(1);
 }
