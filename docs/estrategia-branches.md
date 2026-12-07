@@ -1,23 +1,50 @@
 # Estratégia de branches e dispositivos
 
-Status: **aprovada pelo dono e em execução** na branch `refactor/device-profiles` (aguardando ordem para o merge na `main`).
-Data do levantamento: 2026-12-07.
+Status: **aplicada** em 2026-12-07. A `main` passou a ter o código comum e todas as placas, cada uma na sua pasta (`main` em `bcdfa65` ao fim da migração).
 
-Decisões do dono:
-1. Pastas por dispositivo na `main` (não a alternativa B).
-2. Nomes: `apps/firmware`, `esp32c3-042`, `heltec-v2`.
-3. O commit local da `main` (`7381659`, só docs) foi enviado para `origin/main`.
-4. O splash e a animação de espera da `device/heltech-display` entram no produto, em `devices/heltec-v2/assets/`.
-5. Após o merge, `device/heltech` vira histórico (apagar só com `git branch -d`, se totalmente integrada); `love` fica como branch própria, intacta.
+## Política vigente
 
-A seção 1 abaixo registra a situação **antes** da migração.
+| Branch | Para quê | Vai para a `main`? |
+|---|---|---|
+| `main` | Código comum + todas as placas suportadas + docs. Sempre compila para todos os envs. | — |
+| `device/<placa>` | Trabalho em andamento numa placa (portar, calibrar). Mexe só em `devices/<placa>/` e no perfil dela. | Sim, quando estável. |
+| `feat/…`, `fix/…`, `refactor/…`, `docs/…` | Mudanças no código comum ou na documentação. | Sim. |
+| Branches de demonstração (ex.: `love`) | Conteúdo fora do produto. | Não; ficam como branches próprias. |
 
-Ajustes feitos na execução (diferenças em relação ao esboço da seção 2):
-- Não há `board_config.h`: cada placa tem um único `devices/<nome>/board.cpp` que implementa `core/include/board.h`.
-- O `platformio.ini` usa `src_dir = .` e `build_src_filter = -<*> +<core/src/>` + `+<devices/<nome>/>`, sem `-I` por placa.
-- O estado vigente está em `README.md` (raiz), `apps/firmware/README.md` e `packages/gesture-contract/device-profiles.md`.
+Regras:
+- Se um commit numa `device/<placa>` altera `core/`, `camera-control/` ou `gesture-contract/`, ele vai numa branch própria para a `main`.
+- Integração na `main` por fast-forward quando possível; nada de `--force` na `main`.
+- Branch integrada só é apagada com `git branch -d` (que recusa se houver commit não integrado); a remota, só depois do merge.
 
-## 1. Situação atual
+Estado atual das pastas e das placas: [README da raiz](../README.md), [`apps/firmware/README.md`](../apps/firmware/README.md) e [`device-profiles.md`](../packages/gesture-contract/device-profiles.md).
+
+## Histórico
+
+| Etapa | Resultado |
+|---|---|
+| Levantamento | A `main` assumia só o ESP32-C3; a Heltec vivia em `device/heltech` e alterava código comum (anexo A1). |
+| Decisões do dono | Pastas por placa na `main`; nomes `apps/firmware`, `esp32c3-042` e `heltec-v2`; splash e tela de espera da Heltec entram no produto; `love` fica intacta. |
+| `main` sincronizada | Commit local de docs `7381659` enviado para `origin/main`. |
+| Refatoração | Na branch `refactor/device-profiles`: `device/heltech` (`ba4a182`) e `device/heltech-display` (`679afa1`) mescladas para preservar o histórico; firmware separado em `core/` + `devices/` (`64ef370`); perfis `--device` no camera-control (`b4a7eba`); docs (`9431567`). |
+| Revisão do Codex | NO-GO em `9431567` ([relatório](revisao-device-profiles.md)): 2 achados P2 e 3 P3. Corrigidos em `4e8dfc3`, `e331080`, `84fc997`, `7aae9a5` e `6cb27af`; GO em `6cb27af`. |
+| Ajuste extra | Config padrão e caminho do modelo resolvidos a partir da pasta do app (`bcdfa65`). |
+| Integração | `main` avançada por fast-forward até `bcdfa65`, builds das duas placas e testes verdes, push sem `--force`. |
+| Limpeza | `device/heltech` e `device/heltech-display` apagadas com `git branch -d`; `device/heltech` apagada no remoto. `love` intacta. |
+| Documentação | README e docs revisados na branch `docs/readme-profissional`. |
+
+### Diferenças entre a proposta (anexo) e o que foi feito
+- Não há `board_config.h`: cada placa tem um único `devices/<placa>/board.cpp`, que implementa `core/include/board.h`.
+- O `platformio.ini` usa `src_dir = .` e `build_src_filter = -<*> +<core/src/>` mais `+<devices/<placa>/>`, sem `-I` por placa.
+- A tela de espera da Heltec só roda enquanto não há desenho (na branch de origem, ela apagava o traço a cada 600 ms).
+- Os runbooks continuaram em `docs/runbooks/`; os READMEs das placas apontam para eles.
+
+---
+
+# Anexo: proposta original (2026-12-07)
+
+Registro da análise feita antes da migração. Os SHAs, caminhos e o estado das branches abaixo são os daquele momento.
+
+## A1. Situação antes da migração
 
 ### Branches
 
@@ -30,9 +57,9 @@ Ajustes feitos na execução (diferenças em relação ao esboço da seção 2):
 
 Todas as branches de dispositivo partem da `main` atual (a `main` é ancestral de todas).
 
-### Qual hardware a `main` assume hoje
+### Qual hardware a `main` assumia
 
-A `main` **não é genérica**: ela assume o **ESP32-C3 com OLED 0.42"** (controlador 128x64, janela visível ~72x40).
+A `main` **não era genérica**: ela assumia o **ESP32-C3 com OLED 0.42"** (controlador 128x64, janela visível ~72x40).
 
 Evidências na `main`:
 - `apps/esp32-c3-oled/platformio.ini`: `[env:esp32c3]`, `board = esp32-c3-devkitm-1`, flags `ARDUINO_USB_MODE=1` / `ARDUINO_USB_CDC_ON_BOOT=0`, porta fixa `/dev/cu.usbmodem101`.
@@ -65,7 +92,7 @@ A `device/heltech` troca todos esses pontos para a Heltec WiFi LoRa 32 V2 (SDA=4
 - Bitmaps e animações (`triunfo_logo.h`, splash, standby, "love").
 - Runbooks de setup e lições aprendidas de cada placa (ex.: modo USB do C3).
 
-## 2. Proposta
+## A2. Proposta
 
 ### Princípio
 
@@ -78,7 +105,7 @@ Branches `device/<nome>` deixam de ser o lugar permanente de um hardware: servem
 - Com pastas, um único `pio run` compila todas as placas, então quebrar uma placa ao mexer no código comum aparece na hora.
 - Branches longas por dispositivo continuam possíveis para casos que não devem ir para a `main` (ver "Branches pessoais" abaixo).
 
-Custo: exige uma refatoração inicial pequena no firmware (seção 3). Se ela não compensar agora, a alternativa B abaixo vale como passo intermediário.
+Custo: exige uma refatoração inicial pequena no firmware (seção A3). Se ela não compensar agora, a alternativa B abaixo vale como passo intermediário.
 
 ### Estrutura alvo
 
@@ -167,7 +194,7 @@ Regra prática: se um commit numa `device/<nome>` altera `core/`, `camera-contro
 Manter o firmware como está e tratar cada placa como branch `device/<nome>` de longa duração, com a `main` contendo só o comum.
 Problema: hoje o firmware inteiro vive em `apps/esp32-c3-oled` e é específico do C3, então uma `main` "só comum" ficaria sem firmware compilável, e cada correção comum exigiria cherry-pick em todas as `device/*`. Recomendo B apenas como ponte de curto prazo.
 
-## 3. Plano de migração (para aprovação; nada foi executado)
+## A3. Plano de migração (executado; veja o Histórico)
 
 1. Enviar ou descartar o commit local da `main` que está à frente do remoto (`7381659`), decisão do dono.
 2. Numa branch `refactor/device-profiles` a partir da `main`:
@@ -182,7 +209,7 @@ Problema: hoje o firmware inteiro vive em `apps/esp32-c3-oled` e é específico 
 3. Merge em `main` (com ordem do dono).
 4. Depois: `device/heltech` vira histórico (ou é apagada, com ordem do dono); `device/heltech-display` é revisada para decidir o que entra em `devices/heltec-v2/assets/`; `love` segue como branch própria.
 
-## 4. Decisões pendentes para o dono
+## A4. Decisões que estavam pendentes (todas tomadas; veja o Histórico)
 
 - Aprovar pastas por dispositivo na `main` (recomendado) ou ficar com branches por dispositivo (alternativa B).
 - Nome da pasta do firmware (`apps/firmware` sugerido) e dos dispositivos (`esp32c3-042`, `heltec-v2`).
