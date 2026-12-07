@@ -1,0 +1,6 @@
+# ESP32-C3 + OLED 0.42" (firmware env: esp32c3_042)
+name: ESP32-C3 + OLED 0.42"
+firmware_env: esp32c3_042
+oled:
+  width: 72
+  height: 32

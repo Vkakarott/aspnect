@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, fields, replace
 from pathlib import Path
 from typing import Any
 
@@ -9,6 +9,8 @@ import yaml
 
 @dataclass(frozen=True)
 class OledConfig:
+    """Logical canvas of the target device; real values come from configs/devices/<name>.yaml."""
+
     width: int = 128
     height: int = 64
 
@@ -53,19 +55,45 @@ class RuntimeConfig:
     overlay: OverlayConfig = OverlayConfig()
 
 
-
 def _build_dataclass(dc_type: type, data: dict[str, Any]) -> Any:
     valid_keys = {item.name for item in fields(dc_type)}
     filtered = {k: v for k, v in data.items() if k in valid_keys}
     return dc_type(**filtered)
 
 
-def load_config(path: str | Path | None) -> RuntimeConfig:
+def _read_yaml(path: str | Path) -> dict[str, Any]:
+    raw = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    return raw if isinstance(raw, dict) else {}
+
+
+def available_devices(devices_dir: str | Path) -> list[str]:
+    """Names of the device profiles (one <name>.yaml per supported device)."""
+    return sorted(item.stem for item in Path(devices_dir).glob("*.yaml"))
+
+
+def load_device_oled(path: str | Path) -> OledConfig:
+    """Canvas size declared by a device profile; it must match the firmware."""
+    oled = _read_yaml(path).get("oled")
+    if not isinstance(oled, dict) or not {"width", "height"} <= oled.keys():
+        raise ValueError(f"Perfil de dispositivo sem oled.width/oled.height: {path}")
+    return OledConfig(width=int(oled["width"]), height=int(oled["height"]))
+
+
+def load_config(
+    path: str | Path | None, device_path: str | Path | None = None
+) -> RuntimeConfig:
+    cfg = _load_base_config(path)
+    if device_path is None:
+        return cfg
+    return replace(cfg, oled=load_device_oled(device_path))
+
+
+def _load_base_config(path: str | Path | None) -> RuntimeConfig:
     if path is None:
         return RuntimeConfig()
 
-    raw = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
-    if not isinstance(raw, dict):
+    raw = _read_yaml(path)
+    if not raw:
         return RuntimeConfig()
 
     return RuntimeConfig(

@@ -1,6 +1,4 @@
-oled:
-  width: 128
-  height: 64
+# Canvas size is per device: see configs/devices/<name>.yaml (--device).
 
 camera:
   camera_index: 0

@@ -1,0 +1,6 @@
+# Heltec WiFi LoRa 32 V2 (firmware env: heltec_v2)
+name: Heltec WiFi LoRa 32 V2
+firmware_env: heltec_v2
+oled:
+  width: 128
+  height: 64
