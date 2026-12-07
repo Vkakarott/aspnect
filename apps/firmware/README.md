@@ -1,38 +1,49 @@
-# esp32-c3-oled
+# firmware
 
-Este app começou como a primeira aplicação embarcada do projeto em um `ESP32-C3` com OLED.
-A implementação atual está sendo estendida para suportar também a `Heltec WiFi LoRa 32 V2`, reaproveitando o mesmo pipeline de desenho e o mesmo protocolo serial.
-
-Hardware alvo da extensão atual:
-- `Heltec WiFi LoRa 32 V2`
-- `ESP32` com USB-serial via `CP2102`
-- LoRa onboard `SX1276/SX1278`
-- OLED onboard `128x64`
-
-Nota de compatibilidade:
-- O suporte atual é para a `V2`. A documentação oficial da Heltec informa que a `V2` não é compatível em código com a `V3`, porque o MCU é diferente.
+Firmware embarcado do espnect: recebe frames do protocolo serial v1 e desenha no OLED.
+Um único projeto PlatformIO compila para todas as placas suportadas.
 
 Responsabilidades:
-- Receber comandos de desenho vindos do host (Mac)
-- Renderizar formas no display OLED
-- Garantir loop de atualização estável e de baixa latência
+- Receber comandos de desenho vindos do host (Mac).
+- Validar e enfileirar frames (`PING`, `CLEAR`, `DRAW`).
+- Renderizar o traço no canvas da placa, com loop estável e de baixa latência.
+- Mostrar splash/tela de espera enquanto não há desenho.
 
-Estrutura interna:
-- `firmware/src/`: lógica principal do firmware
-- `firmware/include/`: headers e contratos internos
-- `firmware/lib/`: bibliotecas locais
-- `hardware/schematics/`: documentação elétrica
-- `hardware/pinout/`: mapeamento de pinos e periféricos
-- `configs/`: perfis de build e parâmetros do dispositivo
-- `test/`: testes embarcados/hardware-in-the-loop
+## Estrutura
 
-Setup rápido (MVP):
-1. Para a versão inicial, usar `ESP32C3 Dev Module` no Arduino IDE.
-2. Para a extensão atual, usar o ambiente `heltec_wifi_lora_32_V2` no PlatformIO.
-3. Instalar o core ESP32 para Arduino.
-4. Instalar biblioteca `U8g2`.
-5. Validar OLED localmente.
-6. Integrar parser serial para receber pontos do Mac.
+- `core/include/`, `core/src/`: código comum a todas as placas.
+  - `board.h`: contrato que cada placa implementa (canvas, serial, display, splash, tela de espera).
+  - `main.cpp`: `setup()`/`loop()` genéricos.
+  - `serial_reader`, `frame_parser`, `command_queue`, `renderer`.
+- `devices/<nome>/`: tudo que é específico de uma placa.
+  - `board.cpp`: implementação de `board.h` (pinos, construtor U8g2, transporte serial, calibração).
+  - `assets/`: bitmaps e recursos visuais da placa, se houver.
+  - `README.md`: hardware, pinagem, setup e particularidades.
+- `test/host_stream_smoke.py`: teste de stream a partir do host (canvas por argumento).
+- `hardware/`, `configs/`: documentação elétrica e parâmetros auxiliares.
+
+## Placas
+
+| Placa | Env | Canvas |
+|---|---|---|
+| [ESP32-C3 + OLED 0.42"](devices/esp32c3-042/README.md) | `esp32c3_042` | 72x32 |
+| [Heltec WiFi LoRa 32 V2](devices/heltec-v2/README.md) | `heltec_v2` | 128x64 |
+
+## Build
+
+```bash
+pio run                              # todas as placas
+pio run -e esp32c3_042               # uma placa
+pio run -e heltec_v2 -t upload       # gravar
+pio device monitor -b 115200
+```
+
+O canvas é definido pela placa (`boardCanvas()`) e precisa coincidir com o perfil usado no camera-control (`--device <nome>`).
+
+## Adicionar uma placa
+
+Ver "Como adicionar um dispositivo" no `README.md` da raiz.
 
 Referência operacional:
 - `docs/runbooks/esp32-c3-arduino-setup.md`
+- `docs/runbooks/esp32-stream-validation.md`

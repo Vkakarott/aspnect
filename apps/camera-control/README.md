@@ -1,11 +1,11 @@
 # camera-control
 
-Aplicação Python para capturar a câmera, detectar mão com OpenCV + MediaPipe e enviar desenho para o ESP32-C3 via serial.
+Aplicação Python para capturar a câmera, detectar mão com OpenCV + MediaPipe e enviar desenho para o dispositivo (placa com OLED) via serial.
 
 ## O que já está implementado
 - Inicialização e loop da câmera.
 - Rastreamento de mão (1 mão) com MediaPipe.
-- Caixa de desenho (ROI) com aspecto do OLED `128x64`.
+- Caixa de desenho (ROI) com o aspecto do canvas do dispositivo escolhido em `--device` (perfis em `configs/devices/`).
 - Desenho somente com dedo indicador (outros dedos recolhidos).
 - Gesto de apagar implementável: pinça (polegar + indicador) por alguns frames.
 - Envio serial no protocolo `packages/gesture-contract/serial-protocol-v1.md` (`PING`, `DRAW`, `CLEAR`).
@@ -38,14 +38,21 @@ Sem serial (somente visual):
 ```bash
 cd apps/camera-control
 source .venv/bin/activate
-PYTHONPATH=src python -m camera_control
+PYTHONPATH=src python -m camera_control --device heltec-v2
 ```
 
-Com serial para o ESP32:
+Com serial para o dispositivo:
 ```bash
 cd apps/camera-control
 source .venv/bin/activate
-PYTHONPATH=src python -m camera_control --serial-port /dev/tty.usbmodemXXXX --baudrate 115200
+PYTHONPATH=src python -m camera_control --device esp32c3-042 --serial-port /dev/tty.usbmodemXXXX --baudrate 115200
+```
+
+`--device` é obrigatório e precisa ser a mesma placa gravada no firmware: `esp32c3-042` (canvas 72x32) ou `heltec-v2` (128x64).
+
+Testes:
+```bash
+PYTHONPATH=src python -m pytest -q
 ```
 
 ## Controles e gestos

@@ -7,8 +7,8 @@ Documentar o módulo de câmera do projeto, responsável por capturar gesto de d
 - Captura de vídeo em tempo real usando OpenCV.
 - Detecção de mão com MediaPipe (Tasks API com modelo `.task` local).
 - Modo de desenho somente com dedo indicador.
-- Área de desenho limitada por uma ROI com proporção `128x64` para espelhar o canvas lógico do OLED.
-- Conversão de coordenadas da ROI para espaço lógico do OLED (`x: 0..127`, `y: 0..63`).
+- Área de desenho limitada por uma ROI com a proporção do canvas do dispositivo (`--device`), espelhando o canvas lógico do OLED.
+- Conversão de coordenadas da ROI para espaço lógico do OLED (`x: 0..W-1`, `y: 0..H-1`; ex.: 72x32 no `esp32c3-042`, 128x64 no `heltec-v2`).
 - Gesto de limpeza viável para uso contínuo: pinça entre polegar e indicador por janela de frames.
 - Emissão de frames serial no protocolo v1 (`PING`, `DRAW`, `CLEAR`) com CRC XOR.
 - Controle de throughput para reduzir backlog serial:
@@ -58,15 +58,17 @@ Observações:
 ```bash
 cd apps/camera-control
 source .venv/bin/activate
-PYTHONPATH=src python -m camera_control
+PYTHONPATH=src python -m camera_control --device heltec-v2
 ```
 
 ### 3) Rodar com ESP conectado
 ```bash
 cd apps/camera-control
 source .venv/bin/activate
-PYTHONPATH=src python -m camera_control --serial-port /dev/tty.usbmodemXXXX --baudrate 115200
+PYTHONPATH=src python -m camera_control --device esp32c3-042 --serial-port /dev/tty.usbmodemXXXX --baudrate 115200
 ```
+
+`--device` deve ser a placa gravada no firmware (perfis em `configs/devices/`).
 
 ## Ajuste fino
 - `gesture.pinch_clear_distance_norm`: sensibilidade da pinça.

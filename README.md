@@ -1,29 +1,54 @@
 # espnect monorepo
 
-Monorepo para dois blocos principais:
-- `apps/camera-control`: captura da câmera do Mac, visão computacional e interpretação de gestos/movimentos.
-- `apps/esp32-c3-oled`: firmware da primeira aplicação embarcada, agora estendido para também suportar a placa `Heltec WiFi LoRa 32 V2` baseada em ESP32.
+Desenho por gestos: a câmera do Mac rastreia a mão, o traço vira comandos num protocolo serial e uma placa com display OLED desenha em tempo real.
+O projeto suporta **vários hardwares**; o código comum é um só e cada placa fica isolada na sua pasta.
 
-## Objetivo da arquitetura
-Separar claramente:
-- aquisição e processamento de movimento (Mac)
-- renderização e controle embarcado (família ESP32, começando no ESP32-C3 e evoluindo para Heltec)
-- contrato de comunicação entre os dois lados
+Blocos principais:
+- `apps/camera-control`: captura da câmera, visão computacional e interpretação de gestos (Python).
+- `apps/firmware`: firmware embarcado, com núcleo comum (`core/`) e uma pasta por dispositivo (`devices/<nome>/`).
+- `packages/gesture-contract`: contrato serial entre os dois lados e perfis de dispositivo.
 
-## Evolução do projeto
-A base inicial do projeto foi validada com um firmware para `ESP32-C3` com OLED.
-A branch atual expande essa primeira aplicação para manter o mesmo fluxo de desenho por serial, mas com suporte à `Heltec WiFi LoRa 32 V2`.
-Essa extensão preserva o protocolo e a integração com `camera-control`, reduzindo o custo de migração entre placas.
+## Dispositivos suportados
 
-## Hardware atual de referência
-- Placa alvo: `Heltec WiFi LoRa 32 V2`
-- MCU: `ESP32`
-- USB-serial onboard: `CP2102`
-- Rádio LoRa na ficha técnica: `SX1276/SX1278`
-- Display onboard: OLED `0.96"` com resolução `128x64`
+| Dispositivo | Pasta | Env PlatformIO | Perfil camera-control | MCU | Display | Canvas | Serial | Status |
+|---|---|---|---|---|---|---|---|---|
+| ESP32-C3 + OLED 0.42" | `apps/firmware/devices/esp32c3-042` | `esp32c3_042` | `--device esp32c3-042` | ESP32-C3 | SSD1306 128x64 (janela visível ~72x40) | 72x32 | USB nativo (HWCDC) | Validado |
+| Heltec WiFi LoRa 32 V2 | `apps/firmware/devices/heltec-v2` | `heltec_v2` | `--device heltec-v2` | ESP32 | SSD1306 0.96" 128x64 | 128x64 | CP2102 (`Serial`) | Validado |
 
-Observação:
-- A Heltec informa que o código da `V2` não é compatível com a `V3`, pois o MCU é diferente.
+Detalhes de cada placa (pinos, calibração, telas de espera) ficam no `README.md` da pasta dela.
+
+## Uso rápido
+
+Firmware (em `apps/firmware`):
+```bash
+pio run                          # compila todas as placas
+pio run -e heltec_v2 -t upload   # grava uma placa
+```
+
+Câmera (em `apps/camera-control`):
+```bash
+PYTHONPATH=src python -m camera_control --device heltec-v2 --serial-port /dev/cu.usbserial-XXXX
+```
+
+O `--device` precisa ser o mesmo dispositivo gravado no firmware: é ele que define o tamanho do canvas.
+
+## Branches
+
+- `main`: código comum + todos os dispositivos suportados + docs gerais. Sempre compila para todos os envs.
+- `device/<nome>`: trabalho em andamento numa placa (portar, calibrar); volta para a `main` quando estável.
+- `feat/<tema>`, `fix/<tema>`, `refactor/<tema>`: mudanças no código comum.
+- Branches de demonstração/pessoais (ex.: `love`) não entram na `main`.
+
+Se uma mudança numa `device/<nome>` mexe em `core/`, `camera-control/` ou `gesture-contract/`, ela deve ir numa branch própria para a `main`.
+Detalhes e motivação: `docs/estrategia-branches.md`.
+
+## Como adicionar um dispositivo
+
+1. Criar `apps/firmware/devices/<nome>/board.cpp` implementando `core/include/board.h` (pinos, display, serial, canvas, splash, tela de espera).
+2. Adicionar `[env:<nome>]` em `apps/firmware/platformio.ini` com `build_src_filter = ${env.build_src_filter} +<devices/<nome>/>`.
+3. Criar `apps/camera-control/configs/devices/<nome>.yaml` com o mesmo canvas do firmware.
+4. Registrar o perfil em `packages/gesture-contract/device-profiles.md` e na tabela acima.
+5. Escrever `apps/firmware/devices/<nome>/README.md`.
 
 ## Organização de ambientes (`venv`)
 - Python principal em `apps/camera-control/.venv`.

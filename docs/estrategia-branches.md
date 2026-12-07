@@ -1,7 +1,21 @@
 # Estratégia de branches e dispositivos
 
-Status: **proposta** (nada foi aplicado; a `main` não foi alterada).
+Status: **aprovada pelo dono e em execução** na branch `refactor/device-profiles` (aguardando ordem para o merge na `main`).
 Data do levantamento: 2026-12-07.
+
+Decisões do dono:
+1. Pastas por dispositivo na `main` (não a alternativa B).
+2. Nomes: `apps/firmware`, `esp32c3-042`, `heltec-v2`.
+3. O commit local da `main` (`7381659`, só docs) foi enviado para `origin/main`.
+4. O splash e a animação de espera da `device/heltech-display` entram no produto, em `devices/heltec-v2/assets/`.
+5. Após o merge, `device/heltech` vira histórico (apagar só com `git branch -d`, se totalmente integrada); `love` fica como branch própria, intacta.
+
+A seção 1 abaixo registra a situação **antes** da migração.
+
+Ajustes feitos na execução (diferenças em relação ao esboço da seção 2):
+- Não há `board_config.h`: cada placa tem um único `devices/<nome>/board.cpp` que implementa `core/include/board.h`.
+- O `platformio.ini` usa `src_dir = .` e `build_src_filter = -<*> +<core/src/>` + `+<devices/<nome>/>`, sem `-I` por placa.
+- O estado vigente está em `README.md` (raiz), `apps/firmware/README.md` e `packages/gesture-contract/device-profiles.md`.
 
 ## 1. Situação atual
 

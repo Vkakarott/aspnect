@@ -2,10 +2,12 @@
 
 Nota:
 - O MVP foi validado primeiro em `ESP32-C3`.
-- A fase atual é uma extensão dessa mesma aplicação para `Heltec WiFi LoRa 32 V2`, preservando protocolo e fluxo de câmera.
+- Depois veio a `Heltec WiFi LoRa 32 V2`, preservando protocolo e fluxo de câmera.
+- Hoje as duas placas convivem na `main`: `apps/firmware/devices/esp32c3-042` e `apps/firmware/devices/heltec-v2`.
 
 ## Status atual
-- [x] Estruturar monorepo (`apps/camera-control` + `apps/esp32-c3-oled`)
+- [x] Estruturar monorepo (`apps/camera-control` + `apps/esp32-c3-oled`, hoje `apps/firmware`)
+- [x] Separar firmware em núcleo comum + pasta por dispositivo, com perfis de canvas no camera-control
 - [x] Definir arquitetura inicial e documentação base
 - [x] Configurar dependências Python (OpenCV/MediaPipe/etc.)
 - [x] Inicializar projeto ESP no VS Code com PlatformIO

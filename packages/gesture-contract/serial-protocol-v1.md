@@ -1,4 +1,4 @@
-# Serial Protocol v1 (Mac -> ESP32-C3 OLED)
+# Serial Protocol v1 (Mac -> dispositivo OLED)
 
 Objetivo: transportar pontos de desenho com baixa latência e parsing simples no firmware.
 
@@ -9,17 +9,13 @@ Objetivo: transportar pontos de desenho com baixa latência e parsing simples no
 - Charset: ASCII.
 
 ## 2) Canvas lógico
-- Tamanho lógico: `128x64`.
+- O tamanho do canvas (`W x H`) é definido pelo **perfil do dispositivo**, não pelo protocolo. Tabela: `device-profiles.md`.
 - Limites válidos:
-  - `x`: `0..127`
-  - `y`: `0..63`
-- O host (Mac) deve enviar pontos já convertidos para esse espaço.
-- O ESP aplica apenas offset físico do display onboard.
-- Padrão calibrado atual no firmware:
-  - `CALIB_X_OFFSET = 0`
-  - `CALIB_Y_OFFSET = 0`
-  - `CALIB_W = 128`
-  - `CALIB_H = 64`
+  - `x`: `0..W-1`
+  - `y`: `0..H-1`
+- O host (Mac) deve enviar pontos já convertidos para esse espaço; no camera-control isso vem de `--device <nome>`.
+- O firmware aplica apenas o offset físico do display da placa (`boardCanvas()` em `apps/firmware/devices/<nome>/board.cpp`).
+- Host e firmware precisam usar o mesmo perfil; o protocolo v1 não negocia o canvas.
 
 ## 3) Gramática dos frames
 Formato geral:
@@ -52,7 +48,7 @@ Descartar frame se:
 - `TYPE` inválido.
 - `SEQ` inválido.
 - `CRC` inválido.
-- `DRAW` com ponto fora da faixa `128x64`.
+- `DRAW` com ponto fora do canvas do dispositivo (`W x H`).
 - `DRAW` sem pontos.
 
 Comportamento em erro:

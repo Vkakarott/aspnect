@@ -13,9 +13,14 @@ Para a `Heltec WiFi LoRa 32 V2`:
 
 ## Comando
 ```bash
-cd apps/esp32-c3-oled
-automation=false python3 test/host_stream_smoke.py --port /dev/cu.usbmodem101 --seconds 600 --fps 20
+cd apps/firmware
+# ESP32-C3 + OLED 0.42"
+automation=false python3 test/host_stream_smoke.py --port /dev/cu.usbmodem101 --seconds 600 --fps 20 --width 72 --height 32
+# Heltec WiFi LoRa 32 V2
+automation=false python3 test/host_stream_smoke.py --port /dev/cu.usbserial-XXXX --seconds 600 --fps 20 --width 128 --height 64
 ```
+
+`--width`/`--height` precisam ser o canvas da placa gravada (`packages/gesture-contract/device-profiles.md`).
 
 ## O que observar no ESP (Serial Monitor)
 - Mensagens `run: DRAW`, `run: CLEAR`, `run: PING` sem travamentos.
