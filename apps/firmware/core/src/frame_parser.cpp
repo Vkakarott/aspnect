@@ -5,9 +5,6 @@
 #include <string.h>
 
 namespace {
-constexpr uint8_t CANVAS_W = 128;
-constexpr uint8_t CANVAS_H = 64;
-
 bool parseUint16(const char* s, uint16_t& out) {
   if (s == nullptr || *s == '\0') {
     return false;
@@ -85,7 +82,7 @@ bool parseType(const char* typeText, FrameType& outType) {
   return false;
 }
 
-bool parseDrawPayload(char* payload, ParsedFrame& out, ParseError& error) {
+bool parseDrawPayload(char* payload, const CanvasSize& canvas, ParsedFrame& out, ParseError& error) {
   out.pointCount = 0;
 
   char* save = nullptr;
@@ -114,7 +111,7 @@ bool parseDrawPayload(char* payload, ParsedFrame& out, ParseError& error) {
       return false;
     }
 
-    if (x >= CANVAS_W || y >= CANVAS_H) {
+    if (x >= canvas.width || y >= canvas.height) {
       error = ParseError::PointOutOfRange;
       return false;
     }
@@ -133,7 +130,7 @@ bool parseDrawPayload(char* payload, ParsedFrame& out, ParseError& error) {
 
 }  // namespace
 
-bool parseSerialFrame(const char* line, ParsedFrame& out, ParseError& error) {
+bool parseSerialFrame(const char* line, const CanvasSize& canvas, ParsedFrame& out, ParseError& error) {
   error = ParseError::None;
 
   if (line == nullptr || *line == '\0') {
@@ -207,7 +204,7 @@ bool parseSerialFrame(const char* line, ParsedFrame& out, ParseError& error) {
     return true;
   }
 
-  return parseDrawPayload(payloadText, out, error);
+  return parseDrawPayload(payloadText, canvas, out, error);
 }
 
 const char* parseErrorToString(ParseError error) {

@@ -27,6 +27,12 @@ struct DrawPoint {
   uint8_t y;
 };
 
+// Logical drawing area of the active device; points outside it are rejected.
+struct CanvasSize {
+  uint8_t width;
+  uint8_t height;
+};
+
 struct ParsedFrame {
   FrameType type;
   uint16_t seq;
@@ -34,7 +40,7 @@ struct ParsedFrame {
   DrawPoint points[32];
 };
 
-bool parseSerialFrame(const char* line, ParsedFrame& out, ParseError& error);
+bool parseSerialFrame(const char* line, const CanvasSize& canvas, ParsedFrame& out, ParseError& error);
 const char* parseErrorToString(ParseError error);
 
 #endif
