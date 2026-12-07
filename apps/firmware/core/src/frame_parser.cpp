@@ -82,8 +82,22 @@ bool parseType(const char* typeText, FrameType& outType) {
   return false;
 }
 
+// strtok_r silently skips empty fields, so "1,1;;2,2", ";1,1" and "1,1;" must be caught here.
+bool hasEmptyPointField(const char* payload) {
+  const size_t len = strlen(payload);
+  if (len == 0) {
+    return false;  // reported as EmptyDraw
+  }
+  return payload[0] == ';' || payload[len - 1] == ';' || strstr(payload, ";;") != nullptr;
+}
+
 bool parseDrawPayload(char* payload, const CanvasSize& canvas, ParsedFrame& out, ParseError& error) {
   out.pointCount = 0;
+
+  if (hasEmptyPointField(payload)) {
+    error = ParseError::InvalidPayload;
+    return false;
+  }
 
   char* save = nullptr;
   char* token = strtok_r(payload, ";", &save);
