@@ -7,7 +7,7 @@
 4. Os pontos viram frames do [protocolo serial v1](../../packages/gesture-contract/serial-protocol-v1.md) e seguem pela USB.
 5. O firmware da placa valida os frames e desenha o traço no OLED.
 
-Placas suportadas hoje: `esp32c3-042` e `heltec-v2` (tabela no [README da raiz](../../README.md#dispositivos-suportados)).
+Placas suportadas hoje: `esp32c3-042` e `heltec-v2` (tabela em [dispositivos](../dispositivos.md)). Diagrama do fluxo e estrutura de pastas: [arquitetura](../arquitetura.md).
 
 ## Camadas do camera-control
 | Camada | Onde está hoje |

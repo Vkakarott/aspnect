@@ -16,7 +16,7 @@ Regras:
 - Integração na `main` por fast-forward quando possível; nada de `--force` na `main`.
 - Branch integrada só é apagada com `git branch -d` (que recusa se houver commit não integrado); a remota, só depois do merge.
 
-Estado atual das pastas e das placas: [README da raiz](../README.md), [`apps/firmware/README.md`](../apps/firmware/README.md) e [`device-profiles.md`](../packages/gesture-contract/device-profiles.md).
+Estado atual das pastas e das placas: [arquitetura](arquitetura.md), [dispositivos](dispositivos.md), [`apps/firmware/README.md`](../apps/firmware/README.md) e [`device-profiles.md`](../packages/gesture-contract/device-profiles.md).
 
 ## Histórico
 

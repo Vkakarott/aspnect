@@ -56,7 +56,7 @@ Em `core/src/main.cpp`, desligadas por padrão:
 - `ENABLE_RX_VISUAL_DIAG`: pisca os pixels (0,0) e (1,0) do canvas a cada linha recebida. Apaga esses pixels do desenho.
 
 ## Adicionar uma placa
-Veja "Como adicionar uma placa" no [README da raiz](../../README.md#como-adicionar-uma-placa).
+Veja [como adicionar uma placa](../../docs/contribuindo.md#como-adicionar-uma-placa).
 
 ## Teste de stream
 [`docs/runbooks/esp32-stream-validation.md`](../../docs/runbooks/esp32-stream-validation.md) descreve o teste de 10 minutos com `test/host_stream_smoke.py`.

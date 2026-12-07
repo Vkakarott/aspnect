@@ -13,4 +13,4 @@ O teste [`test_config.py`](../../apps/camera-control/tests/test_config.py) confe
 | [`esp32c3-042`](../../apps/firmware/devices/esp32c3-042/README.md) | `esp32c3_042` | 72 x 32 | (28, 26) | SSD1306 128x64, janela visível ~72x40 | USB nativo, 115200 |
 | [`heltec-v2`](../../apps/firmware/devices/heltec-v2/README.md) | `heltec_v2` | 128 x 64 | (0, 0) | SSD1306 0.96" 128x64 | CP2102, 115200 |
 
-Ao adicionar uma placa, acrescente uma linha aqui (veja "Como adicionar uma placa" no [README da raiz](../../README.md)).
+Ao adicionar uma placa, acrescente uma linha aqui (veja [como adicionar uma placa](../../docs/contribuindo.md#como-adicionar-uma-placa)).
