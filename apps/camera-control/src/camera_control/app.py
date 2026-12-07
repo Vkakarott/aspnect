@@ -10,6 +10,7 @@ import numpy as np
 from loguru import logger
 
 from camera_control.config import (
+    DEFAULT_CONFIG_PATH,
     SHIPPED_DEVICES_DIR,
     OledConfig,
     RuntimeConfig,
@@ -103,7 +104,12 @@ def draw_overlay(frame: np.ndarray, canvas: np.ndarray, roi: Roi, oled: OledConf
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="ESPNECT camera controller")
-    parser.add_argument("--config", type=Path, default=Path("configs/default.yaml"))
+    parser.add_argument(
+        "--config",
+        type=Path,
+        default=DEFAULT_CONFIG_PATH,
+        help="Config base (YAML). Padrão: configs/default.yaml do app. Caminho relativo é lido a partir do diretório atual.",
+    )
     parser.add_argument(
         "--device",
         required=True,

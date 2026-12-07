@@ -39,3 +39,15 @@ def test_device_resolves_outside_app_dir_without_config(
 def test_unknown_device_is_rejected() -> None:
     with pytest.raises(SystemExit):
         parse_args(["--device", "nao-existe"])
+
+
+def test_default_config_is_the_app_config_from_any_dir(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+
+    args = parse_args(["--device", "esp32c3-042"])
+    cfg = load_runtime_config(args)
+
+    assert args.config == DEFAULT_CONFIG
+    assert Path(cfg.tracking.hand_landmarker_task_path).exists()

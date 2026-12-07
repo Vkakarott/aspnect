@@ -48,3 +48,27 @@ def test_shipped_profiles_match_firmware_canvas(
     oled = load_device_oled(SHIPPED_DEVICES_DIR / f"{device}.yaml")
 
     assert (oled.width, oled.height) == expected
+
+
+def test_relative_model_path_resolves_from_app_dir(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+
+    cfg = load_config(APP_DIR / "configs" / "default.yaml")
+
+    model = Path(cfg.tracking.hand_landmarker_task_path)
+    assert model == APP_DIR / "assets" / "models" / "hand_landmarker.task"
+    assert model.exists()
+
+
+def test_absolute_model_path_is_kept(tmp_path: Path) -> None:
+    model = tmp_path / "custom.task"
+    base = _write(
+        tmp_path / "base.yaml",
+        f"tracking:\n  hand_landmarker_task_path: {model}\n",
+    )
+
+    cfg = load_config(base)
+
+    assert Path(cfg.tracking.hand_landmarker_task_path) == model

@@ -9,6 +9,7 @@ import yaml
 # Anchored to the package location so the CLI works from any working directory.
 APP_DIR = Path(__file__).resolve().parents[2]
 SHIPPED_DEVICES_DIR = APP_DIR / "configs" / "devices"
+DEFAULT_CONFIG_PATH = APP_DIR / "configs" / "default.yaml"
 
 
 @dataclass(frozen=True)
@@ -86,10 +87,19 @@ def load_device_oled(path: str | Path) -> OledConfig:
 def load_config(
     path: str | Path | None, device_path: str | Path | None = None
 ) -> RuntimeConfig:
-    cfg = _load_base_config(path)
+    cfg = _with_app_relative_model(_load_base_config(path))
     if device_path is None:
         return cfg
     return replace(cfg, oled=load_device_oled(device_path))
+
+
+def _with_app_relative_model(cfg: RuntimeConfig) -> RuntimeConfig:
+    """Relative model paths in a config are relative to the app dir, not the working dir."""
+    model = Path(cfg.tracking.hand_landmarker_task_path)
+    if model.is_absolute():
+        return cfg
+    tracking = replace(cfg.tracking, hand_landmarker_task_path=str(APP_DIR / model))
+    return replace(cfg, tracking=tracking)
 
 
 def _load_base_config(path: str | Path | None) -> RuntimeConfig:
