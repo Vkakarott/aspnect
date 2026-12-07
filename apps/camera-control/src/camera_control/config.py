@@ -9,8 +9,8 @@ import yaml
 
 @dataclass(frozen=True)
 class OledConfig:
-    width: int = 72
-    height: int = 32
+    width: int = 128
+    height: int = 64
 
 
 @dataclass(frozen=True)

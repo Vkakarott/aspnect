@@ -77,7 +77,15 @@ def draw_overlay(frame: np.ndarray, canvas: np.ndarray, roi: Roi, status: str) -
     frame_roi = frame[roi.top : roi.bottom + 1, roi.left : roi.right + 1]
     frame_roi[:, :, 1] = np.maximum(frame_roi[:, :, 1], canvas)
 
-    cv2.putText(frame, "ROI OLED 72x32", (roi.left, roi.top - 12), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (80, 220, 80), 2)
+    cv2.putText(
+        frame,
+        f"ROI OLED {roi.width}x{roi.height}",
+        (roi.left, roi.top - 12),
+        cv2.FONT_HERSHEY_SIMPLEX,
+        0.55,
+        (80, 220, 80),
+        2,
+    )
     cv2.putText(frame, status, (18, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2)
     cv2.putText(frame, "Dedo indicador = desenhar | Pinça = apagar | Q = sair", (18, frame.shape[0] - 18), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (220, 220, 220), 1)
 

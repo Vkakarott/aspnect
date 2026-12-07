@@ -4,7 +4,7 @@
 1. `camera-control` captura movimento em tempo real.
 2. Pipeline de visão estima trajetória/gesto.
 3. Movimento é convertido em comandos de desenho padronizados.
-4. Comandos são enviados ao ESP32-C3.
+4. Comandos são enviados ao firmware embarcado, originalmente validado em `ESP32-C3` e agora estendido para `Heltec WiFi LoRa 32 V2`.
 5. Firmware desenha no OLED com feedback de estado.
 
 ## Camadas recomendadas (camera-control)
@@ -29,5 +29,5 @@
 
 ## Decisões de isolamento
 - Processamento pesado fica no Mac.
-- ESP32-C3 foca em renderização e resposta em tempo real.
+- O firmware embarcado foca em renderização e resposta em tempo real, independentemente da placa ESP32 suportada.
 - Contrato versionado para permitir evolução sem quebrar integração.

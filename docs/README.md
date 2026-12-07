@@ -8,7 +8,7 @@ Documentação do monorepo:
 
 Runbooks relevantes:
 - `runbooks/mvp-task-tracker.md`: status consolidado das entregas do MVP.
-- `runbooks/esp32-c3-arduino-setup.md`: setup do ESP32-C3 no VS Code/PlatformIO e serial USB.
+- `runbooks/esp32-c3-arduino-setup.md`: setup da aplicação embarcada original no ESP32-C3 e notas da extensão para `Heltec WiFi LoRa 32 V2`.
 - `runbooks/camera-control-hand-drawing.md`: operação e integração do pipeline da câmera.
 - `runbooks/esp32-stream-validation.md`: smoke test de stream serial por 10 minutos.
 - `runbooks/lessons-learned-esp-camera.md`: lições aprendidas e impacto dos bugfixes.

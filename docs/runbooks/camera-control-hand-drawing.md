@@ -7,8 +7,8 @@ Documentar o módulo de câmera do projeto, responsável por capturar gesto de d
 - Captura de vídeo em tempo real usando OpenCV.
 - Detecção de mão com MediaPipe (Tasks API com modelo `.task` local).
 - Modo de desenho somente com dedo indicador.
-- Área de desenho limitada por uma ROI com proporção `72x32` para espelhar o canvas lógico do OLED.
-- Conversão de coordenadas da ROI para espaço lógico do OLED (`x: 0..71`, `y: 0..31`).
+- Área de desenho limitada por uma ROI com proporção `128x64` para espelhar o canvas lógico do OLED.
+- Conversão de coordenadas da ROI para espaço lógico do OLED (`x: 0..127`, `y: 0..63`).
 - Gesto de limpeza viável para uso contínuo: pinça entre polegar e indicador por janela de frames.
 - Emissão de frames serial no protocolo v1 (`PING`, `DRAW`, `CLEAR`) com CRC XOR.
 - Controle de throughput para reduzir backlog serial:
