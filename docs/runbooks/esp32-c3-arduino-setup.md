@@ -93,7 +93,7 @@ Efeito:
 - Host envia mas OLED não muda:
   - confirmar upload no firmware mais recente;
   - confirmar porta usada no host (`/dev/cu.*` ou `/dev/tty.*`);
-  - habilitar diagnóstico visual de RX no OLED (`ENABLE_RX_VISUAL_DIAG`).
+  - habilitar diagnóstico visual de RX no OLED (`ENABLE_RX_VISUAL_DIAG = true` em `apps/firmware/core/src/main.cpp` e recompilar); vem desligado porque pisca/apaga os pixels (0,0) e (1,0) do desenho a cada linha recebida.
 - Delay/perda sob carga:
   - esperado em picos; firmware usa fila curta com descarte do mais antigo;
   - reduzir taxa efetiva no host (`max_draw_fps`, `min_oled_step_px`).

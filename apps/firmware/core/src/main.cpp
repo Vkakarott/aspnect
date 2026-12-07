@@ -10,7 +10,10 @@
 namespace {
 constexpr uint32_t SERIAL_BAUD = 115200;
 constexpr bool ENABLE_SERIAL_DEBUG = false;
-constexpr bool ENABLE_RX_VISUAL_DIAG = true;
+// Debug only: toggles canvas pixels (0,0) and (1,0) on every received/valid line,
+// so it erases those pixels of the drawing (even on PING or invalid frames).
+// Keep false in normal use; there is no spare screen area outside the canvas on every board.
+constexpr bool ENABLE_RX_VISUAL_DIAG = false;
 
 Stream* g_serial = nullptr;
 U8G2* g_display = nullptr;
