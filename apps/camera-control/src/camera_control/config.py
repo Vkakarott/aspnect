@@ -6,6 +6,10 @@ from typing import Any
 
 import yaml
 
+# Anchored to the package location so the CLI works from any working directory.
+APP_DIR = Path(__file__).resolve().parents[2]
+SHIPPED_DEVICES_DIR = APP_DIR / "configs" / "devices"
+
 
 @dataclass(frozen=True)
 class OledConfig:

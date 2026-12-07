@@ -9,13 +9,15 @@ import cv2
 import numpy as np
 from loguru import logger
 
-from camera_control.config import RuntimeConfig, available_devices, load_config
+from camera_control.config import (
+    SHIPPED_DEVICES_DIR,
+    RuntimeConfig,
+    available_devices,
+    load_config,
+)
 from camera_control.protocol import OledPoint
 from camera_control.serial_client import EspSerialClient, SerialSettings
 from camera_control.tracking import HandState, HandTracker
-
-# Relative to the app directory, like configs/default.yaml.
-DEVICES_DIR = Path("configs/devices")
 
 
 @dataclass(frozen=True)
@@ -93,23 +95,29 @@ def draw_overlay(frame: np.ndarray, canvas: np.ndarray, roi: Roi, status: str) -
     cv2.putText(frame, "Dedo indicador = desenhar | Pinça = apagar | Q = sair", (18, frame.shape[0] - 18), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (220, 220, 220), 1)
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="ESPNECT camera controller")
     parser.add_argument("--config", type=Path, default=Path("configs/default.yaml"))
     parser.add_argument(
         "--device",
         required=True,
-        choices=available_devices(DEVICES_DIR),
+        choices=available_devices(SHIPPED_DEVICES_DIR),
         help="Dispositivo alvo (perfil em configs/devices/<nome>.yaml); define o tamanho do canvas.",
     )
     parser.add_argument("--serial-port", type=str, default=None, help="Porta serial do dispositivo. Ex: /dev/tty.usbmodemXXXX")
     parser.add_argument("--baudrate", type=int, default=115200)
-    return parser.parse_args()
+    return parser.parse_args(argv)
+
+
+def load_runtime_config(args: argparse.Namespace) -> RuntimeConfig:
+    """Base config from --config (as given by the user) plus the shipped device profile."""
+    base_path = args.config if args.config.exists() else None
+    return load_config(base_path, SHIPPED_DEVICES_DIR / f"{args.device}.yaml")
 
 
 def run() -> int:
     args = parse_args()
-    cfg = load_config(args.config if args.config.exists() else None, DEVICES_DIR / f"{args.device}.yaml")
+    cfg = load_runtime_config(args)
     logger.info("Dispositivo {}: canvas {}x{}", args.device, cfg.oled.width, cfg.oled.height)
 
     cap = cv2.VideoCapture(cfg.camera.camera_index)
