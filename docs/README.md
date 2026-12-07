@@ -1,6 +1,15 @@
 # docs
 
-Documentação do espnect. Visão geral e quick start: [README da raiz](../README.md).
+Documentação do espnect. Apresentação do projeto: [README da raiz](../README.md).
+
+## Comece por aqui
+| Documento | Conteúdo |
+|---|---|
+| [`instalacao.md`](instalacao.md) | Pré-requisitos e preparo do camera-control |
+| [`build-e-gravacao.md`](build-e-gravacao.md) | Quick start por placa, gravação do firmware, testes e builds |
+| [`dispositivos.md`](dispositivos.md) | Placas suportadas, envs, canvas e serial |
+| [`arquitetura.md`](arquitetura.md) | Diagrama do fluxo, tecnologias e estrutura de pastas |
+| [`contribuindo.md`](contribuindo.md) | Política de branches e como adicionar uma placa |
 
 ## Arquitetura e decisões
 | Documento | Conteúdo |
@@ -19,10 +28,14 @@ Documentação do espnect. Visão geral e quick start: [README da raiz](../READM
 | [`runbooks/mvp-task-tracker.md`](runbooks/mvp-task-tracker.md) | Status das entregas |
 | [`runbooks/esp32-firmware-implementation-steps.md`](runbooks/esp32-firmware-implementation-steps.md) | Passo a passo original do MVP (histórico) |
 
-## Contratos
-- [Protocolo serial v1](../packages/gesture-contract/serial-protocol-v1.md)
-- [Perfis de dispositivo](../packages/gesture-contract/device-profiles.md)
+## Apps e contratos
+| Documento | Conteúdo |
+|---|---|
+| [`apps/firmware/README.md`](../apps/firmware/README.md) | Estrutura do firmware e build |
+| [`apps/camera-control/README.md`](../apps/camera-control/README.md) | Setup, execução, gestos e ajustes do app Python |
+| [Protocolo serial v1](../packages/gesture-contract/serial-protocol-v1.md) | Formato dos frames `PING`, `DRAW` e `CLEAR` |
+| [Perfis de dispositivo](../packages/gesture-contract/device-profiles.md) | Canvas de cada placa no firmware e no host |
 
 ## Pastas reservadas
 - `decisions/`: registros de decisão (ADRs). Ainda vazia.
-- `diagrams/`: diagramas de fluxo e integração. Ainda vazia; o diagrama principal está no README da raiz.
+- `diagrams/`: diagramas de fluxo e integração. Ainda vazia; o diagrama principal está em [`arquitetura.md`](arquitetura.md).
