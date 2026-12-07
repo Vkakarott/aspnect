@@ -1,7 +1,9 @@
 # packages
 
-Pacotes compartilhados entre `camera-control` e `firmware`.
+Contratos compartilhados entre o `camera-control` (host) e o `firmware` (placa).
 
-- `gesture-contract`: especificação de comandos de desenho e gestos, e perfis de dispositivo (`device-profiles.md`)
-- `telemetry-contract`: eventos, erros e métricas
-- `shared-config`: convenções e chaves de configuração
+| Pacote | Conteúdo | Situação |
+|---|---|---|
+| [`gesture-contract/`](gesture-contract/) | [Protocolo serial v1](gesture-contract/serial-protocol-v1.md) e [perfis de dispositivo](gesture-contract/device-profiles.md) | Em uso |
+| `telemetry-contract/` | Eventos, erros e métricas | Reservado (vazio) |
+| `shared-config/` | Convenções e chaves de configuração | Reservado (vazio) |

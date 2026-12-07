@@ -1,71 +1,69 @@
-# Serial Protocol v1 (Mac -> dispositivo OLED)
+# Protocolo serial v1 (host → placa)
 
-Objetivo: transportar pontos de desenho com baixa latência e parsing simples no firmware.
+Leva pontos de desenho do camera-control (host) para o firmware da placa, com baixa latência e parsing simples.
+O protocolo é o mesmo para todas as placas; o que muda por placa é o canvas ([`device-profiles.md`](device-profiles.md)).
 
-## 1) Transporte
-- Meio: USB Serial.
-- Baud rate: `115200` (v1).
-- Formato de frame: texto ASCII, uma linha por frame (`\n` como delimitador).
-- Charset: ASCII.
+Implementações de referência:
+- host: [`apps/camera-control/src/camera_control/protocol.py`](../../apps/camera-control/src/camera_control/protocol.py)
+- firmware: [`apps/firmware/core/src/frame_parser.cpp`](../../apps/firmware/core/src/frame_parser.cpp)
 
-## 2) Canvas lógico
-- O tamanho do canvas (`W x H`) é definido pelo **perfil do dispositivo**, não pelo protocolo. Tabela: `device-profiles.md`.
-- Limites válidos:
-  - `x`: `0..W-1`
-  - `y`: `0..H-1`
-- O host (Mac) deve enviar pontos já convertidos para esse espaço; no camera-control isso vem de `--device <nome>`.
-- O firmware aplica apenas o offset físico do display da placa (`boardCanvas()` em `apps/firmware/devices/<nome>/board.cpp`).
-- Host e firmware precisam usar o mesmo perfil; o protocolo v1 não negocia o canvas.
+## 1. Transporte
+- Meio: serial por USB (USB nativo no ESP32-C3, CP2102 na Heltec V2).
+- Velocidade: `115200` baud.
+- Formato: texto ASCII, um frame por linha, terminado em `\n` (`\r` é ignorado).
+- Tamanho máximo da linha: 255 caracteres sem o `\n`; linhas maiores são descartadas.
 
-## 3) Gramática dos frames
-Formato geral:
-`<TYPE>|<SEQ>|<PAYLOAD>|<CRC>\n`
+## 2. Canvas lógico
+- O tamanho do canvas (`W x H`) vem do **perfil da placa**, não do protocolo.
+- Pontos válidos: `x` em `0..W-1`, `y` em `0..H-1`.
+- O host envia pontos já convertidos para esse espaço; no camera-control isso vem de `--device <placa>`.
+- O firmware só soma o deslocamento físico do display da placa (`boardCanvas()` em `apps/firmware/devices/<placa>/board.cpp`).
+- O v1 não negocia o canvas: host e firmware precisam usar o mesmo perfil.
 
-- `TYPE`: `PING`, `CLEAR`, `DRAW`
-- `SEQ`: inteiro sem sinal (`0..65535`, wrap permitido)
-- `PAYLOAD`:
-  - `PING`: `-`
-  - `CLEAR`: `-`
-  - `DRAW`: lista de pontos `x,y;x,y;...` (1 a 32 pontos)
-- `CRC`: checksum hexadecimal de 2 dígitos (XOR de todos os bytes antes do último `|`)
+## 3. Formato do frame
 
-Exemplos:
-- `PING|15|-|A4`
-- `CLEAR|16|-|5F`
-- `DRAW|17|10,3;11,4;12,5|9C`
+```text
+<TIPO>|<SEQ>|<PAYLOAD>|<CRC>\n
+```
 
-## 4) Semântica
-- `PING`: health-check de link; não altera canvas.
-- `CLEAR`: limpa toda a lousa.
-- `DRAW`: desenha polilinha conectando os pontos na ordem recebida.
+| Campo | Regra |
+|---|---|
+| `TIPO` | `PING`, `CLEAR` ou `DRAW` |
+| `SEQ` | inteiro sem sinal `0..65535`, volta a 0 depois de 65535 |
+| `PAYLOAD` | `-` para `PING` e `CLEAR`; para `DRAW`, de 1 a 32 pontos `x,y` separados por `;` (sem campos vazios) |
+| `CRC` | 2 dígitos hexadecimais: XOR de todos os bytes antes do último `\|` |
 
-Regra de continuidade do traço:
-- Se houver ponto anterior persistido, conectar último ponto anterior ao primeiro ponto novo.
-- Conectar também todos os pontos do frame entre si.
+Exemplos (CRC conferido com o encoder do host):
 
-## 5) Validação no ESP
-Descartar frame se:
-- `TYPE` inválido.
-- `SEQ` inválido.
-- `CRC` inválido.
-- `DRAW` com ponto fora do canvas do dispositivo (`W x H`).
-- `DRAW` sem pontos.
+```text
+PING|15|-|39
+CLEAR|16|-|73
+DRAW|17|10,3;11,4;12,5|1A
+```
 
-Comportamento em erro:
-- Ignorar frame inválido.
-- Registrar contador de erro local (telemetria serial opcional).
-- Não bloquear renderização por erro de parse.
+## 4. Semântica
+- `PING`: teste de link; não altera o canvas.
+- `CLEAR`: limpa o canvas e encerra o traço atual.
+- `DRAW`: desenha uma linha ligando os pontos na ordem recebida. Se já houver um traço, o último ponto anterior é ligado ao primeiro ponto novo.
 
-## 6) Regras de performance (v1)
-- Taxa alvo de envio: `20-30` frames/s.
-- Máximo de pontos por `DRAW`: `32`.
-- Fila de entrada no ESP: curta (`2-4` frames).
-- Se fila lotar: descartar frame mais antigo (priorizar estado atual).
+## 5. Validação no firmware
+O frame é descartado se:
+- o formato não tiver exatamente 4 campos;
+- `TIPO`, `SEQ` ou `CRC` forem inválidos;
+- `PING`/`CLEAR` vierem com payload diferente de `-`;
+- `DRAW` vier sem pontos, com mais de 32, com ponto mal formado ou vazio (ex.: `1,1;;2,2`) ou com ponto fora do canvas da placa.
 
-## 7) Comando de limpeza de frame
-- `CLEAR` é o frame de limpeza oficial.
-- Host deve enviar `CLEAR` para reiniciar a lousa ao trocar contexto de gesto/sessão.
+Frame inválido é ignorado sem travar o loop nem mexer no desenho. Com `ENABLE_SERIAL_DEBUG = true` (em `apps/firmware/core/src/main.cpp`), o motivo é escrito na serial.
 
-## 8) Evolução de versão
-- Mudanças incompatíveis devem criar `v2`.
-- Enquanto v1 estiver ativa, manter compatibilidade de `TYPE` e sintaxe.
+## 6. Desempenho
+- Filas no firmware: até 4 linhas recebidas e até 4 frames válidos. Se a fila de frames lotar, o mais antigo é descartado (vale o estado mais recente).
+- O host atual envia no máximo `max_draw_fps` frames `DRAW` por segundo (padrão `10`, em `apps/camera-control/configs/default.yaml`) e um ponto por frame; o firmware liga os pontos.
+- O teste de stream ([`docs/runbooks/esp32-stream-validation.md`](../../docs/runbooks/esp32-stream-validation.md)) usa 20 frames/s.
+
+## 7. Limpeza
+- `CLEAR` é o único comando de limpeza.
+- O host envia `CLEAR` no gesto de pinça ou na tecla `c`.
+
+## 8. Versões
+- Mudança incompatível cria um `v2`.
+- Enquanto o v1 estiver ativo, os tipos e a sintaxe acima não mudam.
