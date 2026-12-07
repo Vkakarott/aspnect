@@ -75,9 +75,7 @@ void rendererApplyFrame(const ParsedFrame& frame) {
   }
 
   const DrawPoint first = frame.points[0];
-  if (!isPointInsideCanvas(first.x, first.y)) {
-    return;
-  }
+  if (!isPointInsideCanvas(first.x, first.y)) return;
 
   if (g_hasLastPoint) {
     if (!shouldSkipSegment(g_lastX, g_lastY, first.x, first.y)) {
