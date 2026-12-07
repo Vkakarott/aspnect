@@ -11,6 +11,7 @@ from loguru import logger
 
 from camera_control.config import (
     SHIPPED_DEVICES_DIR,
+    OledConfig,
     RuntimeConfig,
     available_devices,
     load_config,
@@ -74,7 +75,12 @@ def oled_step(a: OledPoint, b: OledPoint) -> int:
     return max(abs(a.x - b.x), abs(a.y - b.y))
 
 
-def draw_overlay(frame: np.ndarray, canvas: np.ndarray, roi: Roi, status: str) -> None:
+def overlay_label(oled: OledConfig) -> str:
+    """Caption for the ROI box: the device canvas, not the ROI size in camera pixels."""
+    return f"Canvas OLED {oled.width}x{oled.height}"
+
+
+def draw_overlay(frame: np.ndarray, canvas: np.ndarray, roi: Roi, oled: OledConfig, status: str) -> None:
     overlay = frame.copy()
     cv2.rectangle(overlay, (roi.left, roi.top), (roi.right, roi.bottom), (80, 220, 80), 2)
     cv2.addWeighted(overlay, 0.92, frame, 0.08, 0, frame)
@@ -84,7 +90,7 @@ def draw_overlay(frame: np.ndarray, canvas: np.ndarray, roi: Roi, status: str) -
 
     cv2.putText(
         frame,
-        f"ROI OLED {roi.width}x{roi.height}",
+        overlay_label(oled),
         (roi.left, roi.top - 12),
         cv2.FONT_HERSHEY_SIMPLEX,
         0.55,
@@ -258,7 +264,7 @@ def run() -> int:
             last_serial_send_ts = 0.0
             pinch_frames = 0
 
-        draw_overlay(frame, canvas, roi, status)
+        draw_overlay(frame, canvas, roi, cfg.oled, status)
         cv2.imshow(cfg.overlay.window_name, frame)
 
         key = cv2.waitKey(1) & 0xFF
