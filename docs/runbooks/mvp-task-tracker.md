@@ -1,35 +1,41 @@
-# MVP Task Tracker (ESP32-C3 OLED + Camera)
+# Acompanhamento do MVP (câmera + placa OLED)
 
-Nota:
-- O MVP foi validado primeiro em `ESP32-C3`.
-- Depois veio a `Heltec WiFi LoRa 32 V2`, preservando protocolo e fluxo de câmera.
-- Hoje as duas placas convivem na `main`: `apps/firmware/devices/esp32c3-042` e `apps/firmware/devices/heltec-v2`.
+Histórico:
+- O MVP foi validado primeiro no ESP32-C3 + OLED 0.42".
+- Depois veio a Heltec WiFi LoRa 32 V2, com o mesmo protocolo e o mesmo fluxo de câmera.
+- Hoje as duas placas convivem na `main`, em `apps/firmware/devices/esp32c3-042` e `apps/firmware/devices/heltec-v2`.
 
-## Status atual
-- [x] Estruturar monorepo (`apps/camera-control` + `apps/esp32-c3-oled`, hoje `apps/firmware`)
-- [x] Separar firmware em núcleo comum + pasta por dispositivo, com perfis de canvas no camera-control
+## Status
+### Base
+- [x] Estruturar o monorepo (`apps/camera-control` + firmware, que começou como `apps/esp32-c3-oled` e hoje é `apps/firmware`)
 - [x] Definir arquitetura inicial e documentação base
-- [x] Configurar dependências Python (OpenCV/MediaPipe/etc.)
-- [x] Inicializar projeto ESP no VS Code com PlatformIO
-- [x] Definir board inicial (`esp32-c3-devkitm-1`)
-- [x] Confirmar conexão serial da placa (`/dev/cu.usbmodem101`)
-- [x] Criar `platformio.ini` com paths `firmware/*`
-- [x] Adicionar biblioteca `U8g2` no ambiente PlatformIO
-- [x] Criar firmware mínimo manual para validação de boot/serial/OLED
-- [x] Subir primeiro firmware e validar build/upload
-- [x] Validar OLED onboard (I2C `0x3C`, pinos `GPIO5/GPIO6`)
+- [x] Configurar dependências Python (OpenCV, MediaPipe etc.)
+
+### Firmware (MVP no ESP32-C3)
+- [x] Iniciar o projeto no VS Code com PlatformIO
+- [x] Definir a board inicial (`esp32-c3-devkitm-1`)
+- [x] Confirmar a conexão serial da placa (`/dev/cu.usbmodem101`)
+- [x] Adicionar a biblioteca `U8g2`
+- [x] Gravar o primeiro firmware e validar build e upload
+- [x] Validar o OLED integrado (I2C `0x3C`, pinos `GPIO5/GPIO6`)
 - [x] Validar desenho local no display (sem dados externos)
-- [x] Definir contrato serial MVP (`PING/CLEAR/DRAW`)
-- [x] Implementar parser serial robusto no ESP
-- [x] Implementar render de traço (`DRAW` com continuidade entre frames)
-- [ ] Validar stream contínuo por USB por 10 minutos (sem perdas perceptíveis)
-- [x] Implementar pipeline da câmera (detecção de dedo)
-- [x] Mapear ROI da câmera para área OLED (`128x64`)
-- [x] Enviar pontos do Python para ESP via serial
-- [x] Ajustar precisão baseline (deadzone + throttle de envio)
-- [x] Teste fim-a-fim: gesto na câmera desenha no OLED
-- [x] Registrar suporte em andamento para `Heltec WiFi LoRa 32 V2`
+- [x] Definir o contrato serial (`PING/CLEAR/DRAW`)
+- [x] Implementar parser serial robusto
+- [x] Implementar o desenho do traço (`DRAW` com continuidade entre frames)
+- [ ] Validar stream contínuo por USB por 10 minutos ([runbook](esp32-stream-validation.md))
+
+### Câmera
+- [x] Implementar o pipeline da câmera (detecção do dedo)
+- [x] Mapear a caixa de desenho da câmera para o canvas da placa (perfil por `--device`)
+- [x] Enviar pontos do Python para a placa pela serial
+- [x] Ajustar a precisão base (deslocamento mínimo + limite de taxa)
+- [x] Teste de ponta a ponta: gesto na câmera desenha no OLED
+
+### Várias placas
+- [x] Suportar a Heltec WiFi LoRa 32 V2
+- [x] Separar o firmware em núcleo comum + pasta por placa, com perfis de canvas no camera-control
+- [ ] Validar na placa real o comportamento novo das telas (splash, espera, primeiro `DRAW`, `CLEAR`) nas duas placas
 
 ## Regras de uso
-- Ao concluir uma task, trocar `[ ]` por `[x]`.
-- Commits devem fechar tarefas específicas sempre que possível.
+- Ao concluir uma tarefa, troque `[ ]` por `[x]`.
+- Sempre que possível, cada commit fecha uma tarefa específica.

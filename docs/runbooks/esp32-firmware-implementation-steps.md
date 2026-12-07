@@ -1,7 +1,7 @@
-# ESP32 Firmware Implementation Steps (sem abstração)
+# Passo a passo de implementação do firmware (histórico)
 
-> Nota: guia histórico, escrito para o ESP32-C3 + OLED 0.42" (canvas 72x32, offset 28/26).
-> Hoje o firmware fica em `apps/firmware` (`core/` comum + `devices/<nome>/`) e o canvas é de cada placa: ver `packages/gesture-contract/device-profiles.md`.
+> Nota: guia histórico do MVP, escrito para o ESP32-C3 + OLED 0.42" (canvas 72x32, deslocamento 28/26). Os caminhos e valores abaixo são da época.
+> Hoje o firmware fica em [`apps/firmware`](../../apps/firmware/README.md) (`core/` comum + `devices/<placa>/`) e o canvas é de cada placa: veja [`device-profiles.md`](../../packages/gesture-contract/device-profiles.md).
 
 Este guia separa a implementação real em etapas pequenas.
 Você já validou boot/upload/OLED, então aqui começa o caminho de produto.
@@ -12,7 +12,7 @@ Você já validou boot/upload/OLED, então aqui começa o caminho de produto.
 - Meta: Mac e ESP falam exatamente a mesma linguagem.
 
 ## Etapa 2: Estruturar firmware em módulos
-No `firmware/src`, separar responsabilidades:
+No `firmware/src` (hoje `apps/firmware/core/src`), separar responsabilidades:
 - `serial_reader`: acumula bytes até `\n`.
 - `frame_parser`: valida gramática/CRC e vira comando interno.
 - `renderer`: aplica `CLEAR` e `DRAW` no canvas.
