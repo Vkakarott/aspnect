@@ -22,10 +22,16 @@ automation=false python3 test/host_stream_smoke.py --port /dev/cu.usbserial-XXXX
 
 `--width`/`--height` precisam ser o canvas da placa gravada (`packages/gesture-contract/device-profiles.md`).
 
-## O que observar no ESP (Serial Monitor)
+## O que observar
+Com o firmware padrão (logs serial desligados):
+- O traço continua aparecendo no OLED durante todo o teste e é apagado a cada `CLEAR`.
+- O display não congela nem volta para o splash sozinho (isso indicaria reset).
+- Nenhum reset inesperado durante os 10 minutos.
+
+Para ver contadores, recompilar com logs ligados (`ENABLE_SERIAL_DEBUG = true` em `apps/firmware/core/src/main.cpp`) e abrir o Serial Monitor (`pio device monitor -b 115200`):
 - Mensagens `run: DRAW`, `run: CLEAR`, `run: PING` sem travamentos.
 - `dropped=` deve ficar baixo e estável.
-- Nenhum reset inesperado durante os 10 minutos.
+- Atenção: os logs disputam a mesma porta serial com o stream e logs no caminho crítico já prejudicaram a performance (`docs/runbooks/lessons-learned-esp-camera.md`); use só para diagnóstico.
 
 ## Critério de aprovado
 - Sem reboot/lock do ESP.
