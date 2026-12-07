@@ -1,6 +1,7 @@
 # infra
 
-Infraestrutura de desenvolvimento e entrega:
-- `docker/`: ambientes de execução e ferramentas
-- `devcontainer/`: configuração de workspace containerizado
-- `ci/`: pipelines de validação e build
+Reservado para a infraestrutura de desenvolvimento e entrega. As pastas ainda estão vazias.
+
+- `ci/`: pipelines de validação e build (ex.: `pio run` de todas as placas e os testes do camera-control).
+- `docker/`: ambientes de execução e ferramentas.
+- `devcontainer/`: workspace em container.
